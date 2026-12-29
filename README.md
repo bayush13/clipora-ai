@@ -1,4 +1,14 @@
-# CLIPORA AI V2.0 • Obsidian RGB Edition
+# Pembaruan 2.1 dari 2.0
+
+Unggah semua file hasil ekstraksi ke repository clipora-ai yang sama di branch main, folder root. Timpa file yang namanya sama. Jangan hapus repository, data situs atau pengaturan Pages. Pertahankan radar.json yang ada bila sudah berisi data dari Actions. Jika ada workflow pribadi yang aktif, jangan timpa konfigurasi khusus. Unduh hasil ekspor sebelum refresh. Buka URL lama di browser dan profil yang sama. File video dan data lokal tidak terkirim ke GitHub. Mengganti profil, domain atau perangkat tidak memindahkan data.
+
+Dashboard menghitung sumber unik berdasarkan nama, ukuran dan waktu modifikasi. Highlight dihitung per draf, termasuk salinan. Ekspor lama memakai jumlah entri riwayat yang tersedia, mungkin termasuk demo lama. Setelah pembaruan demo tidak dihitung. Penanda 33%, 67% dan 100% menunjukkan tahapan kerja, bukan estimasi waktu. Thumbnail lama diperbarui ketika proyek dibuka. Draf demo lama tetap tersimpan terpisah dari daftar proyek. Lewat Proyek, lepaskan sumber lokal hanya bila masih punya aslinya. Simpan proyek untuk menyimpan salinan video. Duplikat dapat menggunakan penyimpanan tambahan. Unggah file sebagai proyek baru atau buka draf lama dari Proyek.
+
+Pengaturan CP menyediakan bahasa antarmuka, resolusi, FPS, musik bawaan dan demo. Perubahan bahasa memuat ulang halaman, beberapa teks dinamis dan ide tetap berbahasa Indonesia. Planner menyimpan status, jam dan performa manual. Tanda titik di kalender menunjukkan tanggal konten. Rekomendasi menghitung rata-rata views per jam lokal dengan sedikitnya dua posting Published dalam kelompok jam tersebut. Tidak ada posting otomatis.
+
+Dashboard menampilkan frekuensi nama game dari judul populer YouTube yang terakhir dimuat. Periksa waktu pengambilan data. Kartu pilihan tetap bersifat editorial. Dua ilustrasi tambahan di covers.png adalah ilustrasi AI.
+
+# CLIPORA AI V2.1 • Obsidian RGB Edition
 
 ## Pasang melalui HP
 1. Ekstrak seluruh file ZIP. Buka https://github.com/bayush13/clipora-ai dan ketuk uploading an existing file. Untuk repo berisi file, pilih Add file lalu Upload files.
@@ -7,7 +17,7 @@
 4. Untuk mengganti RGB, ketuk CP di kanan atas. Pilih Off untuk mematikan animasi. Tema awal memakai Rainbow Wave 40%. Kartu 01–04 adalah urutan editorial. Gambar dipakai dari konsep visual dan bukan peringkat resmi atau artwork resmi terbaru. Periksa hak pemakaian aset dan gameplay sebelum publikasi.
 
 ## Uji dan gunakan
-Dashboard → Coba demo → Cari momen → Pratinjau efek. Demo menggunakan musik AI Neon Drive. Di Studio pilih Keduanya untuk klip terpisah dan montage. Tombol plus HP membuka Studio. Video lokal bisa diseret ke halaman atau dipilih melalui + Video. Di desktop ikon kiri header menyusutkan sidebar.
+Pengaturan (CP) → Coba demo → Cari momen → Pratinjau efek. Demo menggunakan musik AI Neon Drive. Di Studio pilih Keduanya untuk klip terpisah dan montage. Tombol plus HP membuka Studio. Video lokal bisa diseret ke halaman atau dipilih melalui + Video. Di desktop ikon kiri header menyusutkan sidebar.
 
 Full Auto memindai ulang perubahan warna pada sampel frame. Semi Auto mempertahankan pilihan. Manual memakai posisi pemutar dan rentang detik. Batch Auto memproses setiap file bergiliran, satu montage per sumber. Ketuk segmen timeline untuk berpindah lalu edit detik awal dan akhir. Pratinjau merender sampai 5 detik dari klip pertama. Preset mengubah beberapa opsi sekaligus. Nama preset menunjukkan gaya, musik bawaan satu trek. Ketukan memakai BPM yang diisi, memotong panjang segmen montage ke kelipatan beat. Replay dan slow motion dapat menggeser sinkronisasi. Ducking mengikuti level audio, bukan identifikasi pembicara. Pilih file musik sendiri untuk mengganti trek AI, atau kosongkan dan matikan centang untuk audio asli. Periksa aturan label AI di platform tujuan.
 

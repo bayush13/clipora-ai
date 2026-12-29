@@ -21,21 +21,6 @@ const db=new Promise((resolve,reject)=>{let r=indexedDB.open('clipora-v2',1);r.o
 async function store2(name,op,...args){let d=await db;return new Promise((res,rej)=>{let tx=d.transaction(name,op.startsWith('get')?'readonly':'readwrite'),q=tx.objectStore(name)[op](...args);tx.oncomplete=()=>res(q.result);tx.onabort=()=>rej(tx.error)})}
 function fileKey(f){return f?[f.name,f.size,f.lastModified].join('|'):'demo'}
 let saving
-function draft(){if(currentFile===undefined||!v.duration||busy)return;let id=fileKey(currentFile),entry={name:currentFile?.name||'Neon Run',cuts:clips.map(x=>x.slice()),opts:read(options),time:Date.now()};localStorage.defaults2=JSON.stringify(entry.opts);store2('drafts','put',entry,id).then(projects).catch(()=>msg('Penyimpanan lokal gagal'))}
-async function saveMedia(){if(currentFile===undefined)return msg('Pilih video');try{if(currentFile)await store2('media','put',currentFile,fileKey(currentFile));draft();msg('Proyek disimpan di perangkat ini')}catch{msg('Gagal menyimpan. Cek kapasitas perangkat.')}}
-let ids=[]
-async function projects(){
-let [all,keys,stored]=await Promise.all([store2('drafts','getAll'),store2('drafts','getAllKeys'),store2('media','getAllKeys')])
-let ordered=keys.map((id,i)=>({...all[i],id})).sort((a,b)=>b.time-a.time);ids=ordered.map(x=>x.id)
-const cards=ordered.map((x,i)=>'<button class=project onclick="restore('+i+')"><img src="hero.jpg"><div>'+esc(x.name)+'<small>'+x.cuts.length+' klip · '+(stored.includes(x.id)||x.id==='demo'?'Buka proyek':'Pilih ulang sumber')+'</small><i></i></div></button>')
-recent.innerHTML=cards.slice(0,2).join('')+(!cards.length?'<button class=project onclick="demo()"><img src=hero.jpg><div>Neon Run<small>Coba demo • 00:15</small><i></i></div></button><button class=project onclick="go(1);files.click()">'+icon('plus')+'Proyek baru</button>':'')
-library.innerHTML=cards.map((c,i)=>'<div class=row>'+c+'<button class=mini onclick="removeProject('+i+')">Hapus</button></div>').join('')||'<p>Belum ada proyek.</p>'
-if(navigator.storage?.estimate){let s=await navigator.storage.estimate();space.textContent='Penyimpanan situs sekitar '+(s.usage/1048576).toFixed(1)+' MB dari '+(s.quota/1073741824).toFixed(1)+' GB kuota browser.'}
-}
-async function removeProject(i){if(!confirm('Hapus proyek beserta salinan sumber lokal?'))return;let id=ids[i];await store2('drafts','delete',id);await store2('media','delete',id);projects()}
-async function restore(i){let id=ids[i],record=await store2('drafts','get',id),file=await store2('media','get',id)
-function reopen(f){if(fileKey(f)!==id)return alert('Pilih file yang sama dengan proyek.');go(1);queue=[f];guard(async()=>{await load(f);apply(options,record.opts);clips=record.cuts;show();msg('Proyek dipulihkan • pilih ulang musik eksternal dan SRT bila perlu')})}
-if(!file&&id!=='demo'){let pick=document.createElement('input');pick.type='file';pick.onchange=()=>reopen(pick.files[0]);pick.click()}else reopen(file||null)}
 const oldLock=lock;lock=b=>{oldLock(b);if(!b)draft()}
 document.addEventListener('change',e=>{if(options.includes(e.target)||cuts.contains(e.target)){timeline();draft()}})
 cuts.addEventListener('click',()=>setTimeout(draft))
@@ -51,13 +36,12 @@ let i=data.findIndex(x=>x[0].toLowerCase()===n.toLowerCase())
 if(i<0){let x=[n,'Custom','+','Momen terbaik '+n];i=data.push(x)-1;gamesExtra.push(x);localStorage.custom2=JSON.stringify(gamesExtra)}
 if(f&&f.type.startsWith('image/')){await store2('covers','put',f,i);posters[i]=URL.createObjectURL(f)}
 if(s){steamMap[i]=s;localStorage.steam2=JSON.stringify(steamMap);refreshCovers(true)}
-findGame.value='';paint();changeBanner(0);sync.textContent='Game tersimpan';gameName.value=steam.value=picture.value=''}
+findGame.value='';category.value='';paint();changeBanner(0);sync.textContent='Game tersimpan';gameName.value=steam.value=picture.value=''}
 async function refreshCovers(force=false){let ok=0
 for(let [k,id] of Object.entries(steamMap)){let i=+k;if(!force&&Date.now()-Number(localStorage['checked'+id]||0)<86400000)continue
 try{let r=await fetch('https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/header.jpg',{cache:'reload'});if(!r.ok)throw Error();let blob=await r.blob();(await createImageBitmap(blob)).close();await store2('covers','put',blob,i);posters[i]=URL.createObjectURL(blob);localStorage['checked'+id]=Date.now();ok++}catch{}}
 if(force)sync.textContent=Object.keys(steamMap).length?ok+' cover diperbarui. Cover lama dipakai bila akses gagal.':'Tambahkan Steam App ID terlebih dahulu.';paint()}
-function rankVideos(a){let rows=data.map(x=>[x[0],a.filter(y=>y.snippet.title.toLowerCase().includes(x[0].toLowerCase())).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);sync.textContent='Frekuensi nama game di judul video populer • '+(rows.map(x=>x.join(' × ')).join(' · ')||'belum ada kecocokan')}
-paint();changeBanner(0);drawList();go(0);lucide.createIcons()
+init21();paint();changeBanner(0);drawList();go(0);lucide.createIcons()
 projects().catch(()=>recent.textContent='Aktifkan penyimpanan browser untuk proyek.')
 ;(async()=>{for(let i=0;i<data.length;i++){let f=await store2('covers','get',i);if(f)posters[i]=URL.createObjectURL(f)}refreshCovers()})()
 function speech(){guard(async()=>{
@@ -86,7 +70,7 @@ if(found.length){clips=found;show();mode.selectedIndex=1}aiInfo.textContent=foun
 })}
 const newsBox=document.createElement('div');$('feed').parentNode.after(newsBox)
 async function latest(){if(!location.hostname.endsWith('.github.io'))return;try{let r=await fetch('https://raw.githubusercontent.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/main/radar.json',{cache:'no-store'}),d=await r.json();if(!d.at)return
-newsBox.innerHTML='<h2>Radar terjadwal</h2><p>'+new Date(d.at).toLocaleString('id-ID')+'</p>'+d.news.map(([id,t,g])=>'<a target=_blank href="https://store.steampowered.com/news/app/'+Number(id)+'/view/'+encodeURIComponent(g)+'">'+esc(t)+'</a>').join('')+d.videos.map(([id,t,w])=>'<a target=_blank href="https://youtu.be/'+encodeURIComponent(id)+'">'+esc(t)+' · '+Number(w)+' views</a>').join('');if(d.videos.length)rankVideos(d.videos.map(x=>({snippet:{title:x[1]}})))}catch{}}
+newsBox.innerHTML='<h2>Radar terjadwal</h2><p>'+new Date(d.at).toLocaleString('id-ID')+'</p>'+d.news.map(([id,t,g])=>'<a target=_blank href="https://store.steampowered.com/news/app/'+Number(id)+'/view/'+encodeURIComponent(g)+'">'+esc(t)+'</a>').join('')+d.videos.map(([id,t,w])=>'<a target=_blank href="https://youtu.be/'+encodeURIComponent(id)+'">'+esc(t)+' · '+Number(w)+' views</a>').join('');if(d.videos.length)rankVideos(d.videos.map(x=>({snippet:{title:x[1]}})),Date.parse(d.at),'ID',true)}catch{}}
 latest()
 function thumbnails(){for(let el of games.querySelectorAll('[data-game]')){let i=Number(el.dataset.game);if(posters[i])el.firstChild.innerHTML='<img style="width:100%;height:100%;object-fit:cover;border-radius:10px" src="'+posters[i]+'">'}}
 new MutationObserver(thumbnails).observe(games,{childList:true})
