@@ -68,9 +68,3 @@ worker=await Tesseract.createWorker('eng');let c=document.createElement('canvas'
 for(let t=0;t<v.duration;t+=Math.max(1.5,v.duration/180)){await seek(t);g.drawImage(v,v.videoWidth*.2,0,v.videoWidth*.6,v.videoHeight*.35,0,0,560,168);let r=await worker.recognize(c);if(/SAVAGE|MANIAC/i.test(r.data.text)&&found.every(x=>t-x[2]>5))found.push([Math.max(0,t-len.value*.65),Math.min(v.duration,t+len.value*.35),t]);bar.value=t/v.duration;aiInfo.textContent='OCR • '+time(t)}
 if(found.length){clips=found;show();mode.selectedIndex=1}aiInfo.textContent=found.length+' kandidat Savage / Maniac dari teks layar.'}catch(e){aiInfo.textContent='Pemindaian tidak selesai.';throw e}finally{await worker?.terminate()}
 })}
-const newsBox=document.createElement('div');$('feed').parentNode.after(newsBox)
-async function latest(){if(!location.hostname.endsWith('.github.io'))return;try{let r=await fetch('https://raw.githubusercontent.com/'+location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1]+'/main/radar.json',{cache:'no-store'}),d=await r.json();if(!d.at)return
-newsBox.innerHTML='<h2>Radar terjadwal</h2><p>'+new Date(d.at).toLocaleString('id-ID')+'</p>'+d.news.map(([id,t,g])=>'<a target=_blank href="https://store.steampowered.com/news/app/'+Number(id)+'/view/'+encodeURIComponent(g)+'">'+esc(t)+'</a>').join('')+d.videos.map(([id,t,w])=>'<a target=_blank href="https://youtu.be/'+encodeURIComponent(id)+'">'+esc(t)+' · '+Number(w)+' views</a>').join('');if(d.videos.length)rankVideos(d.videos.map(x=>({snippet:{title:x[1]}})),Date.parse(d.at),'ID',true)}catch{}}
-latest()
-function thumbnails(){for(let el of games.querySelectorAll('[data-game]')){let i=Number(el.dataset.game);if(posters[i])el.firstChild.innerHTML='<img style="width:100%;height:100%;object-fit:cover;border-radius:10px" src="'+posters[i]+'">'}}
-new MutationObserver(thumbnails).observe(games,{childList:true})

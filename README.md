@@ -1,4 +1,13 @@
-# Pembaruan 2.1 dari 2.0
+# CLIPORA AI V2.2 • Obsidian RGB
+
+Pembaruan dari V2.1 untuk bayush13/clipora-ai
+
+1. Unggah 24 file di root main. Jangan hapus file lama. radar.json sengaja tidak dibundel agar data aktif tetap ada.
+2. Pertahankan .github/workflows/radar.yml dan secret YT_KEY. Setelah commit, buka Actions → Clipora Radar → Run workflow → main. Tunggu hingga selesai lalu muat ulang situs.
+3. CP → Rainbow Wave → atur kecepatan 1–5. Mode pengurangan gerak perangkat bisa menghentikan animasi.
+4. Discover membaca radar.json lama dan baru. Setelah pembaruan pertama, metadata tambahan tersedia jika dikirim YouTube. Filter waktu berdasarkan tanggal publikasi video yang ada dalam sampel terbaru. Shorts merupakan kandidat berdasarkan durasi. Viral Score adalah perkiraan lokal. Rising membutuhkan tiga pengamatan video yang sama. Saved dan minat For You tersimpan lokal. Buka Buat ide untuk mengirim konsep ke Planner atau Studio. Data contoh untuk rekaman antarmuka hanya tersedia di localhost dengan ?preview=1.
+
+## Data dan fitur terdahulu
 
 Unggah semua file hasil ekstraksi ke repository clipora-ai yang sama di branch main, folder root. Timpa file yang namanya sama. Jangan hapus repository, data situs atau pengaturan Pages. Pertahankan radar.json yang ada bila sudah berisi data dari Actions. Jika ada workflow pribadi yang aktif, jangan timpa konfigurasi khusus. Unduh hasil ekspor sebelum refresh. Buka URL lama di browser dan profil yang sama. File video dan data lokal tidak terkirim ke GitHub. Mengganti profil, domain atau perangkat tidak memindahkan data.
 
@@ -8,7 +17,7 @@ Pengaturan CP menyediakan bahasa antarmuka, resolusi, FPS, musik bawaan dan demo
 
 Dashboard menampilkan frekuensi nama game dari judul populer YouTube yang terakhir dimuat. Periksa waktu pengambilan data. Kartu pilihan tetap bersifat editorial. Dua ilustrasi tambahan di covers.png adalah ilustrasi AI.
 
-# CLIPORA AI V2.1 • Obsidian RGB Edition
+# CLIPORA AI V2.2 • Obsidian RGB Edition
 
 ## Pasang melalui HP
 1. Ekstrak seluruh file ZIP. Buka https://github.com/bayush13/clipora-ai dan ketuk uploading an existing file. Untuk repo berisi file, pilih Add file lalu Upload files.
@@ -26,11 +35,11 @@ Subtitle otomatis Indonesia memakai Whisper Tiny via Transformers.js dan membaca
 Biarkan tab aktif saat ekspor real time. Gunakan Chrome terbaru. Resolusi dan FPS adalah target. MP4 atau WebM tergantung encoder. Di HP coba 480p atau 720p terlebih dahulu. File besar dan ZIP menggunakan RAM. Unduhan ZIP mencakup seluruh hasil pada sesi ini. Simpan hasil sebelum menutup tab. Pengaturan dan titik potong disimpan secara lokal. Simpan proyek menyalin sumber aktif ke IndexedDB. Jika belum disalin, pilih ulang file asli saat melanjutkan. Pilih ulang musik eksternal dan SRT. Data tidak tersinkronisasi. Hapus proyek di Proyek untuk membebaskan ruang. Mode privat atau pembersihan data dapat menghapusnya.
 
 ## Radar dan integrasi opsional
-Discover menerima kunci YouTube Data API v3 terbatas ke YouTube Data API dan domain Pages untuk sesi aktif. Pilih Indonesia atau tanpa filter negara. Tanpa filter, wilayah bisa mengikuti default API. Frekuensi nama game dihitung dari judul maksimal 20 video populer kategori Gaming. Bukan ukuran viral lintas platform. TikTok, Instagram dan Google Trends berupa referensi eksternal. Watchlist dan views dicatat manual lewat Planner. Nama game di Lihat ide menghasilkan contoh caption dan hashtag.
+Menu CP menyediakan opsi manual terpisah untuk kunci YouTube Data API v3 terbatas ke YouTube Data API dan domain Pages untuk sesi aktif. Pilih Indonesia atau tanpa filter negara. Tanpa filter, wilayah bisa mengikuti default API. Frekuensi nama game dihitung dari judul maksimal 50 video dari Radar, atau 20 video populer kategori Gaming. Bukan ukuran viral lintas platform. TikTok, Instagram dan Google Trends berupa referensi eksternal. Watchlist dan views dicatat manual lewat Planner. Nama game di Lihat ide menghasilkan contoh caption dan hashtag.
 
 Tambah game / ubah cover menerima file lokal dan Steam App ID. Gunakan nama persis untuk mengganti gambar. Pemeriksaan Steam saat web dibuka setelah 24 jam sejak unduhan berhasil. Bergantung CORS dan ketersediaan URL. Gambar lama dipertahankan bila gagal. Game non-Steam termasuk Mobile Legends memerlukan cover manual. Tidak ada deteksi otomatis season.
 
-Opsional untuk GitHub Actions
+Khusus pemasangan baru tanpa workflow GitHub Actions
 - Salin isi radar-workflow.txt ke file baru .github/workflows/radar.yml di GitHub. Pastikan kebijakan repo mengizinkan Actions dan penulisan contents. radar.py harus ada di root.
 - Untuk YouTube tambahkan secret YT_KEY di Settings → Secrets and variables → Actions. Jangan masukkan key di kode. Gunakan kunci khusus server yang dibatasi ke YouTube Data API.
 - Jalankan Actions → Clipora Radar → Run workflow untuk tes. Jadwal sekitar 6 jam sekali. Skrip mengambil berita Steam Dota 2 dan CS2 serta metadata video YouTube Indonesia bila key tersedia. Output radar.json bersifat publik. Website github.io membaca main melalui raw.githubusercontent.com. Akses, kuota dan hasil tidak dijamin. Tanpa workflow, editor tetap berjalan.
