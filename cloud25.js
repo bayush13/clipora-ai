@@ -53,6 +53,7 @@ function openPanel(){connect.hidden=false;studio.scrollTop=0}
 $('status25').onclick=()=>{connect.hidden=!connect.hidden;studio.scrollTop=0}
 $('skip25').onclick=()=>connect.hidden=true
 function lock(on){
+ if(!on)stop.hidden=true
  busy=on
  settings.disabled=on
  $('go25').disabled=on
@@ -81,7 +82,7 @@ async function join(){
  $('join25').disabled=true;err.textContent='Memeriksa layanan…'
  try{
  const d=await request('/api/status')
- if(d.version!=='2.5')throw Error()
+ if(d.version!=='2.6')throw Error()
  online(true);localStorage.cp25host=sessionStorage.cp25host=host;sessionStorage.cp25token=token
  keyInput.value='';err.textContent='';connect.hidden=true;msg('')
  if(job)poll()
@@ -94,10 +95,26 @@ $('forget25').onclick=()=>{
  clearTimeout(timer);sessionStorage.removeItem('cp25token');sessionStorage.removeItem('cp25host');localStorage.removeItem('cp25host');localStorage.removeItem('cp25job')
  token=host=job=hostInput.value=keyInput.value='';online(false);reset();progress(0,'Menunggu sumber');$('note25').textContent='Koneksi dilepas.';openPanel()
 }
+let scan='balanced'
+const stop=$('stop26')
+studio.querySelectorAll('[data-scan]').forEach(b=>b.onclick=()=>{
+ scan=b.dataset.scan
+ studio.querySelectorAll('[data-scan]').forEach(x=>x.classList.toggle('sel25',x===b))
+ $('hint26').textContent={fast:'Prioritaskan kecepatan. Momen singkat bisa terlewat.',balanced:'Gerakan dan lonjakan audio · Periksa lebih banyak kandidat.',quality:'Pindai seluruh video dengan 2 sampel per detik.'}[scan]
+})
+stop.onclick=async()=>{
+ stop.disabled=true
+ try{await request('/api/jobs/'+job+'/cancel',{method:'POST'})}
+ catch{stop.disabled=false;msg('Gagal membatalkan. Periksa koneksi.')}
+}
 function render(d){
+ stop.hidden=d.done
+ stop.disabled=!!d.cancel
+ stop.textContent=d.cancel?'Membatalkan…':'Batalkan proses'
+
  progress(d.progress,d.message)
  if(d.error){msg(d.error);$('note25').textContent=d.error;return}
- if(!d.done){$('note25').textContent='Progres per tahap. Biarkan halaman terbuka hingga ekspor selesai.';return}
+ if(!d.done){$('note25').textContent=d.scan!=null?'Tahap ini '+d.scan+'%'+(d.eta!=null?' · Sisa tahap ± '+d.eta+' detik':' · Menghitung waktu…'):'Biarkan halaman terbuka hingga ekspor selesai.';return}
  if(last===job)return
  last=job
  $('note25').textContent='Sumber '+d.source.join(' × ')+' → '+d.width+' × '+d.height+' · '+d.fps+' fps. Unduh sebelum '+new Date(d.expires*1000).toLocaleTimeString('id-ID')+' atau sebelum server berhenti.'
@@ -120,7 +137,7 @@ async function poll(){
  const d=await request('/api/jobs/'+job)
  if(!Array.isArray(d.files))throw Error()
  lock(!d.done);render(d)
- if(!d.done)timer=setTimeout(poll,1500)
+ if(!d.done)timer=setTimeout(poll,700)
  }catch(e){
  lock(false)
  if(e.status===404){job='';localStorage.removeItem('cp25job');reset();progress(0,'Sesi berakhir');$('note25').textContent=e.message}
@@ -139,7 +156,7 @@ $('go25').onclick=async()=>{
  if(source==='yt'&&!$('allow25').checked)return msg('Akses otomatis memerlukan izin YouTube dan pemegang hak. Gunakan File jika memiliki rekaman asli.')
  if(source==='file'&&(!file.files[0]||file.files[0].size>400*1024*1024))return msg('Pilih file video hingga 400 MB.')
  if(last&&!confirm('Daftar hasil akan diganti. Sudah mengunduh hasil sebelumnya?'))return
- const d={key:id,mode,allowed:$('allow25').checked}
+ const d={key:id,mode,scan,allowed:$('allow25').checked}
  for(const k of ['sec','num','size','ratio','fps'])d[k]=$(k+'25').value
  msg('');lock(true);reset();progress(0,source==='file'?'Mengunggah video':'Menyiapkan ekspor')
  $('note25').textContent='Menghubungi server…'
