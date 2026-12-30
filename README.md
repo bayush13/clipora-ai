@@ -1,3 +1,14 @@
+# CLIPORA AI V2.3 • Cloud Studio
+Paket pembaruan untuk bayush13/clipora-ai. Unggah ke root main, timpa file bernama sama tanpa menghapus file lain. Pertahankan radar.json, .github/workflows/radar.yml, YT_KEY dan data situs. Tidak perlu mengubah pengaturan Pages. Gunakan alamat dan profil browser yang sama untuk proyek lama. Sebelum memuat ulang, simpan proyek dan unduh hasil sesi lama. Bila sudah menggunakan V2.2.1, tiga file yang diperlukan untuk fitur baru adalah index.html, Clipora.ipynb dan preview23.mp4.
+
+## Cara tercepat
+1. Setelah unggahan selesai buka https://colab.research.google.com/github/bayush13/clipora-ai/blob/main/Clipora.ipynb . Bila belum diterbitkan, unggah Clipora.ipynb ke https://colab.research.google.com/ lewat Upload.
+2. Baca kode, ketuk ▶, tempel link satu video YouTube di kolom input lalu Enter. Untuk uji tanpa YouTube ketik DEMO. Default link polos adalah maksimal tiga momen 15 detik, 720p 9:16, Shorts dan montage.
+3. Alternatif dengan pengaturan sendiri, buka Cloud Studio di Dashboard. Tempel link, pilih hasil, durasi, jumlah, rasio dan resolusi, lalu Salin pengaturan. Buka Colab, tekan ▶ dan tempel baris itu di kolom input. Hanya menekan tombol buka tidak mengirim data atau menjalankan notebook.
+4. Mount Drive memberikan akses berkas ke kode notebook. Gunakan akun yang sesuai dan hentikan runtime setelah selesai. Jangan bagikan notebook berisi hasil sesi. Untuk sumber yang dibagikan kreator, taruh rekaman di Drive Saya/CLIPORA/ID_VIDEO.mp4 (juga webm, mkv, mov). Temukan nama file yang tepat di Gunakan sumber dari Drive pada web. File yang cocok digunakan lebih dulu.
+5. Jika tidak ada file, pengambilan langsung memakai yt-dlp di penyimpanan sementara Colab, terpisah dari API Radar. Gunakan hanya bila diizinkan oleh YouTube serta pemegang hak. Izin clipping dari streamer saja belum cukup. Hanya konfirmasi IZIN jika memang memenuhi syarat. Tanpa cookie atau proxy. Akses dapat gagal karena pembatasan platform, video privat, live, pembatasan jaringan Colab atau perubahan layanan. Jika gagal, gunakan sumber Drive yang berizin. Jangan tempel kredensial. Tinjau ketentuan https://www.youtube.com/static?template=terms .
+6. Tunggu sampai Selesai. Buka Drive Saya/CLIPORA/Hasil. Nama folder mengandung ID dan waktu proses. Unduh MP4 yang diinginkan. moments.json mencatat waktu momen dalam detik. Drive dan Colab memiliki batas kapasitas, durasi, dan pemakaian. Tidak berjalan terus menerus. https://research.google.com/colaboratory/faq.html
+7. Notebook hanya memindai perubahan visual dan mengekspor potongan serta montage dengan audio asli. Tidak ada jaminan menemukan kill. Pengaturan efek, musik, OCR, subtitle dan Planner tetap pada editor lokal. Hasil cloud tidak disinkronkan otomatis ke riwayat lokal. Pratinjau web adalah contoh tetap yang dibuat dengan mesin notebook.
 # CLIPORA AI V2.2 • Obsidian RGB
 
 Pembaruan dari V2.1 untuk bayush13/clipora-ai
