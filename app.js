@@ -18,10 +18,10 @@ let busy=false,cancel=false,queue=[],clips=[],out=[],url,ctx,src,dest
 const msg=t=>$('status').textContent=t,check=()=>{if(cancel)throw Error('Dibatalkan')}, sleep=n=>new Promise(r=>setTimeout(r,n))
 function lock(b){busy=b;document.querySelectorAll('section:nth-of-type(2) input,section:nth-of-type(2) select,section:nth-of-type(2) button').forEach(e=>e.disabled=b);$('stop').hidden=!b;$('stop').disabled=false;v.controls=!b;if(b)cancel=false}
 async function guard(fn){if(busy)return;lock(true);try{await fn()}catch(e){msg(e.message)}finally{v.pause();lock(false)}}
-async function load(file,projectId){activeId=projectId||(file?'project-'+crypto.randomUUID():'demo');currentFile=file;activeMeta={};if(file){activeMeta=await store2('drafts','get',activeId)||{};if(!projectId)defaults21()}autoSubs=[];aiInfo.textContent="";if(url)URL.revokeObjectURL(url);v.src=file?(url=URL.createObjectURL(file)):(v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'demo.mp4':'demo.webm');source.textContent=(file?file.name:'Neon Run • Demo')+' · '+queue.length+' video';clips=[];show();await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(Error('Format tidak terbaca. Coba MP4 H.264.'))});if(!Number.isFinite(v.duration))throw Error('Durasi tidak terbaca');if(file){activeMeta.thumb=thumb();activeMeta.duration=v.duration}msg(v.duration.toFixed(1)+' detik · Siap');bar.value=0}
+async function load(file,projectId){activeId=projectId||(file?'project-'+crypto.randomUUID():'demo');currentFile=file;activeMeta={};if(file){activeMeta=await store2('drafts','get',activeId)||{};if(!projectId)defaults21()}autoSubs=activeMeta.words3||[];reset3();aiInfo.textContent="";if(url)URL.revokeObjectURL(url);v.src=file?(url=URL.createObjectURL(file)):(url=URL.createObjectURL(await (await fetch(v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'demo.mp4':'demo.webm')).blob()));source.textContent=(file?file.name:'Neon Run • Demo')+' · '+queue.length+' video';clips=[];show();await new Promise((r,j)=>{v.onloadeddata=r;v.onerror=()=>j(Error('Format tidak terbaca. Coba MP4 H.264.'))});if(!Number.isFinite(v.duration))throw Error('Durasi tidak terbaca');if(file){activeMeta.thumb=thumb();activeMeta.duration=v.duration}msg(v.duration.toFixed(1)+' detik · Siap');bar.value=0}
 files.onchange=()=>{if(files.files.length){queue=[...files.files];files.value="";mode.selectedIndex=queue.length>1?3:0;guard(()=>load(queue[0]))}}
-function demo(){if(busy)return;go(1);queue=[null];neon.checked=true;files.value=bg.value=sub.value='';len.value=5;mode.selectedIndex=0;guard(()=>load(null))}
-function show(){timeline();cuts.innerHTML=clips.map(([a,b],i)=>'<div class=row><button class=mini onclick="v.currentTime=clips['+i+'][0];v.play()">▶ '+(i+1)+'</button>'+[a,b].map((t,j)=>'<label>'+(j?'Akhir':'Mulai')+' (s)<input type=number step=.1 min=0 value="'+t.toFixed(2)+'" onchange="clips['+i+']['+j+']=+this.value;mode.selectedIndex=1"></label>').join('')+'<button class=mini onclick="clips.splice('+i+',1);mode.selectedIndex=1;show()">×</button></div>').join('')}
+function demo(){if(busy)return;go(1);queue=[null];neon.checked=false;files.value=bg.value=sub.value='';len.value=5;mode.selectedIndex=0;guard(()=>load(null))}
+function show(){cards3();timeline();cuts.innerHTML=clips.map(([a,b],i)=>'<div class=row><button class=mini onclick="v.currentTime=clips['+i+'][0];v.play()">▶ '+(i+1)+'</button>'+[a,b].map((t,j)=>'<label>'+(j?'Akhir':'Mulai')+' (s)<input type=number step=.1 min=0 value="'+t.toFixed(2)+'" onchange="clips['+i+']['+j+']=+this.value;mode.selectedIndex=1"></label>').join('')+'<button class=mini onclick="clips.splice('+i+',1);scores3.splice('+i+',1);pics3.splice('+i+',1);mode.selectedIndex=1;show()">×</button></div>').join('')}
 function add(){if(!v.duration)return msg('Pilih video dahulu');mode.selectedIndex=2;clips.push([v.currentTime,Math.min(v.duration,v.currentTime+Number(len.value))]);show()}
 async function seek(t){check();v.currentTime=Math.max(0,Math.min(v.duration-.02,t));for(let i=0;v.seeking||v.readyState<2;i++){check();if(i>600)throw Error('Video lambat dibaca');await sleep(10)}}
 function scan(){mode.selectedIndex=1;guard(analyze)}
@@ -39,18 +39,18 @@ if(bg.files.length)music=await ctx.decodeAudioData(await bg.files[0].arrayBuffer
 else if(neon.checked)music=await ctx.decodeAudioData(await (await fetch("neon.mp3")).arrayBuffer())
 if(sub.files.length&&mode.selectedIndex!==3){let sec=s=>s.replace(',','.').split(':').reduce((a,x)=>60*a+Number(x),0);subs=(await sub.files[0].text()).replaceAll('\r','').split(/\n\n+/).flatMap(b=>{let m=b.match(/([\d:,.]+) --> ([\d:,.]+).*\n([\s\S]+)/);return m?[[sec(m[1]),sec(m[2]),m[3].trim().replaceAll('\n',' ')]]:[]})}
 if(pre){if(!v.duration)throw Error('Pilih video dulu');let a=clips[0]?.[0]??v.currentTime;await render([[a,Math.min(v.duration,a+5,clips[0]?.[1]??Infinity)]],music,subs,'Preview');return}
-let batch=mode.selectedIndex===3;if(batch)subs=[]
+let batch=only3===null&&mode.selectedIndex===3;if(batch)subs=[]
 for(let f of batch?queue:[undefined]){
 if(batch)await load(f,f===currentFile&&activeId?activeId:'batch-'+crypto.randomUUID())
-if(batch||mode.selectedIndex===0||(!clips.length&&mode.selectedIndex===1))await analyze()
+if(only3===null&&(batch||mode.selectedIndex===0||(!clips.length&&mode.selectedIndex===1)))await analyze()
 if(!clips.length||clips.some(([a,b])=>a<0||b<=a||b>v.duration+.01))throw Error('Periksa waktu mulai dan akhir klip')
-let sets=kind.selectedIndex===1?[]:clips.map(x=>[x]);if(kind.selectedIndex>0)sets.push(clips)
+let sets=only3!==null?[[clips[only3]]]:kind.selectedIndex===1?[]:clips.map(x=>[x]);if(only3===null&&kind.selectedIndex>0)sets.push(clips)
 for(let set of sets){check();await render(set,music,subs,set===clips?'Montage':'Short')}if(currentFile){activeMeta.done=signature();await draft(true)}
 }
 msg('Selesai • Unduh hasil di bawah');bar.value=1
 })}
 async function render(set,music,subs,name){
-let c=document.createElement('canvas'),g=c.getContext('2d'),r=ratio.selectedIndex,H=parseInt(res.value),w=c.width=r===1?H*16/9:H,h=c.height=r===0?H*16/9:H
+let ranges=await ranges3(set),faces=await faces3(set);let c=document.createElement('canvas'),g=c.getContext('2d'),r=ratio.selectedIndex,H=parseInt(res.value),w=c.width=r===1?Math.round(H*8/9)*2:H,h=c.height=r===0?Math.round(H*8/9)*2:r===3?Math.round(H*.625)*2:H
 let stream=c.captureStream(+fps.value);stream.addTrack(dest.stream.getAudioTracks()[0])
 let type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
 if(!type)throw Error('Encoder tidak tersedia')
@@ -60,7 +60,7 @@ let style=[0,1,2,3,1,0,2,0][styleSel.selectedIndex],accent=['#bfa1ff','#ffcf46',
 function caption(s,y,size,color){g.textAlign='center';g.font='bold '+size+'px Inter,Arial';g.lineWidth=size*.13;g.strokeStyle='#080810';g.strokeText(s,w/2,y,w*.91);g.fillStyle=color;g.fillText(s,w/2,y,w*.91)}
 try{
 if(music){song=ctx.createBufferSource();song.buffer=music;song.loop=true;vol=ctx.createGain();vol.gain.value=mix.value/100;song.connect(vol).connect(dest)}
-let samples=new Float32Array(meter.fftSize);let segments=set.flatMap(([a,b,t])=>{if(beat.checked&&name==="Montage"){let step=60/Math.min(240,Math.max(40,+bpm.value));if(b-a>=step)b=a+Math.floor((b-a)/step)*step}let p=t>a+.2&&t<b-.1?t:a+(b-a)*.62;return replay.checked?[[a,b,p,false],[Math.max(a,p-1.1),Math.min(b,p+.6),p,true]]:[[a,b,p,false]]})
+let samples=new Float32Array(meter.fftSize);let segments=ranges.flatMap(([a,b,t])=>{if(beat.checked&&name==="Montage"){let step=60/Math.min(240,Math.max(40,+bpm.value));if(b-a>=step)b=a+Math.floor((b-a)/step)*step}let p=t>a+.2&&t<b-.1?t:a+(b-a)*.62;return replay.checked?[[a,b,p,false],[Math.max(a,p-1.1),Math.min(b,p+.6),p,true]]:[[a,b,p,false]]})
 for(let [j,[a,b,p,rep]] of segments.entries()){
 msg('Ekspor '+name+' '+(out.length+1)+' • bagian '+(j+1)+'/'+segments.length)
 if(j)rec.pause()
@@ -69,10 +69,15 @@ function frame(){
 if(vol&&duck.checked){meter.getFloatTimeDomainData(samples);let loud=samples.some(n=>Math.abs(n)>.32);vol.gain.setTargetAtTime(mix.value/100*(loud?.38:1),ctx.currentTime,.09)}
 let t=v.currentTime,d=t-p,z=zoom.checked&&style!==3?1+[.18,.29,.09][style]*Math.exp(-5*d*d):1
 g.fillStyle='#100e1d';g.fillRect(0,0,w,h)
-if(r!==1){g.globalAlpha=.22;g.drawImage(v,0,0,w,h);g.globalAlpha=1;g.fillStyle='#130e2780';g.fillRect(0,0,w,h)}
-g.drawImage(v,(w-W*z)/2,(h-V*z)/2,W*z,V*z)
-if(t-a<2.3||rep)caption(rep?'↻ REPLAY':hook.value,r===0?h*.28:h*.15,w*.052,accent)
-let line=subs.find(x=>t>=x[0]&&t<x[1]);if(line)caption(line[2],h*.82,w*.045,'white')
+g.filter=filter4.value; if(r!==1){g.globalAlpha=.22;g.drawImage(v,0,0,w,h);g.globalAlpha=1;g.fillStyle='#130e2780';g.fillRect(0,0,w,h)}
+if(layout4.selectedIndex){
+const L=layout4.selectedIndex===1
+function tile(x,y,u,b,Y,H){let k=Math.min(u/w,b/H);g.drawImage(v,x+(u-w*k)/2,y+(b-H*k)/2,w*k,H*k,0,Y,w,H)}
+if(L){tile(0,0,W/2,V,0,h/2);tile(W/2,0,W/2,V,h/2,h/2)}
+else{tile(0,0,W*.32,V*.36,0,h*.3);g.drawImage(v,0,h*.3,w,h*.7)}
+}else if(faces.length)crop3(g,t,w,h,faces);else g.drawImage(v,(w-W*z)/2,(h-V*z)/2,W*z,V*z)
+g.filter="none";if(mark4.value)caption(mark4.value,h*.94,w*.032,"white");if(t-a<2.3||rep)caption(rep?'↻ REPLAY':hook.value,r===0?h*.28:h*.15,w*.052,accent)
+let line=subs.find(x=>t>=x[0]&&t<x[1]);if(line){let words=line[2].split(/\s+/);caption(kara4.checked?words[Math.min(words.length-1,Math.floor(words.length*(t-line[0])/Math.max(.01,line[1]-line[0])))]:line[2],h*.82,kara4.checked?w*.085:w*.045,kara4.checked?'#ffe364':'white')}
 if(d>=0&&!hit){hit=true;if(sfx.checked){let tone=ctx.createOscillator(),amp=ctx.createGain(),now=ctx.currentTime;tone.frequency.value=style===1?660:170;tone.frequency.exponentialRampToValueAtTime(style===1?280:45,now+.18);amp.gain.value=.23;amp.gain.exponentialRampToValueAtTime(.001,now+.24);tone.connect(amp).connect(dest);tone.start();tone.stop(now+.26)}}
 v.playbackRate=slow.checked&&Math.abs(d)<.52?.6:1;bar.value=(j+(t-a)/(b-a))/segments.length
 }
