@@ -17,7 +17,22 @@ function selection(){
  $('warn25').hidden=!$('warn25').textContent
  $('spec25').textContent=(size?size+'p':'Auto')+'  /  '+$('ratio25').value+'  /  '+fps+' FPS'
 }
+let compatible=false
+const remote=$('remote261'),addr=$('address261'),permit=$('permit261'),fallback=$('fallback261')
+addr.oninput=()=>permit.checked=false
+studio.querySelectorAll('[data-alt]').forEach(b=>b.onclick=()=>{
+ choose(b.dataset.alt)
+ settings.scrollIntoView({behavior:'smooth',block:'start'})
+})
 function choose(k){
+ fallback.hidden=true
+ permit.checked=false
+ remote.hidden=!['drive','link'].includes(k)
+ if(k!==source)addr.value=''
+ $('title261').textContent=k==='drive'?'Google Drive':'Tautan langsung'
+ $('guide261').textContent=k==='drive'?'Tempel link satu file yang bisa diunduh tanpa login. Railway mengambil video langsung dari Drive.':'Gunakan URL HTTPS yang langsung mengunduh MP4, MOV, WebM atau MKV.'
+ addr.placeholder=k==='drive'?'https://drive.google.com/file/d/…':'https://…/video.mp4'
+
  source=k
  studio.querySelectorAll('[data-source25]').forEach(b=>b.classList.toggle('sel25',b.dataset.source25===k))
  for(const n of ['yt','file','demo'])$(n+'Area25').hidden=k!==n
@@ -61,6 +76,7 @@ function lock(on){
  $('join25').disabled=on
 }
 function reset(){
+ fallback.hidden=true
  player.pause();player.removeAttribute('src');player.load();player.hidden=true;$('art25').hidden=false
  $('list25').replaceChildren();$('delete25').hidden=true;last=''
 }
@@ -74,7 +90,7 @@ async function join(){
  if(!(u.protocol==='https:'&&/^[a-z0-9-]+\.up\.railway\.app$/.test(u.hostname))&&!(location.hostname==='127.0.0.1'&&u.hostname==='127.0.0.1'&&u.protocol==='http:'))throw Error()
  if(u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error()
  }catch{err.textContent='Gunakan alamat https://nama-layanan.up.railway.app tanpa tambahan path.';return}
- if(u.origin!==host&&!keyInput.value){err.textContent='Masukkan kunci untuk domain ini.';return}
+ if(u.origin!==host&&!keyInput.value.trim()){err.textContent='Masukkan kunci untuk domain ini.';return}
  if(u.origin!==host){reset();job='';localStorage.removeItem('cp25job');sessionStorage.removeItem('cp25token');sessionStorage.removeItem('cp25host')}
  host=u.origin
  token=keyInput.value.trim()||token
@@ -82,8 +98,8 @@ async function join(){
  $('join25').disabled=true;err.textContent='Memeriksa layanan…'
  try{
  const d=await request('/api/status')
- if(d.version!=='2.6')throw Error()
- online(true);localStorage.cp25host=sessionStorage.cp25host=host;sessionStorage.cp25token=token
+ if(d.version!=='3.0')throw Error()
+ compatible=true;online(true);localStorage.cp25host=sessionStorage.cp25host=host;sessionStorage.cp25token=token
  keyInput.value='';err.textContent='';connect.hidden=true;msg('')
  if(job)poll()
  }catch(e){online(false);openPanel();err.textContent=e.status===401?'Kunci tidak cocok.':'Gagal terhubung. Periksa domain, variabel dan status Railway.'}
@@ -113,7 +129,7 @@ function render(d){
  stop.textContent=d.cancel?'Membatalkan…':'Batalkan proses'
 
  progress(d.progress,d.message)
- if(d.error){msg(d.error);$('note25').textContent=d.error;return}
+ if(d.error){fallback.hidden=!d.fallback;msg(d.error);$('note25').textContent=d.error;return}
  if(!d.done){$('note25').textContent=d.scan!=null?'Tahap ini '+d.scan+'%'+(d.eta!=null?' · Sisa tahap ± '+d.eta+' detik':' · Menghitung waktu…'):'Biarkan halaman terbuka hingga ekspor selesai.';return}
  if(last===job)return
  last=job
@@ -125,9 +141,20 @@ function render(d){
  b.textContent=name==='Montage.mp4'?'▶  Montage':'▶  Klip '+(i+1)+'   ·   '+d.starts[i]+' dtk'
  b.onclick=()=>{player.src=url;player.play().catch(()=>{});player.scrollIntoView({block:'center',behavior:'smooth'})}
  a.href=url+'?save=1';a.rel='noreferrer';a.download=name;a.textContent='Unduh ↓'
- row.append(b,a);$('list25').append(row)
+ const card=document.createElement('div')
+ card.className='clip3'
+ const edit=document.createElement('button')
+ edit.textContent='Edit'
+ edit.onclick=()=>editCloud3(url,name,edit)
+ row.className='row'
+ if(name!=='Montage.mp4'&&d.ratings)card.innerHTML='<span class=score3>Viral Score · '+Number(d.ratings[i])+'/100</span>'
+ row.append(b,edit,a);card.append(row);$('list25').append(card)
  if(!i)player.src=url
  })
+ const batch=document.createElement('button')
+ batch.textContent='↓ Unduh semua · ZIP'
+ batch.onclick=()=>cloudZip3(batch,Array.from($('list25').querySelectorAll('a')))
+ $('list25').append(batch)
  $('delete25').hidden=false
  if(innerWidth<760&&studio.open)$('output25').scrollIntoView({block:'start',behavior:'smooth'})
 }
@@ -156,7 +183,18 @@ $('go25').onclick=async()=>{
  if(source==='yt'&&!$('allow25').checked)return msg('Akses otomatis memerlukan izin YouTube dan pemegang hak. Gunakan File jika memiliki rekaman asli.')
  if(source==='file'&&(!file.files[0]||file.files[0].size>400*1024*1024))return msg('Pilih file video hingga 400 MB.')
  if(last&&!confirm('Daftar hasil akan diganti. Sudah mengunduh hasil sebelumnya?'))return
- const d={key:id,mode,scan,allowed:$('allow25').checked}
+ const d={key:id,genre:cloudGenre3.value,mode,scan,allowed:$('allow25').checked}
+ if(!remote.hidden){
+  if(!compatible)return msg('Perbarui server.py ke 2.6.1 di Railway lalu hubungkan ulang.')
+  try{
+   const u=new URL(addr.value.trim())
+   if(u.protocol!=='https:'||u.username||u.password||u.href.length>4096)throw Error()
+   if(source==='drive'&&!['drive.google.com','drive.usercontent.google.com'].includes(u.hostname))return msg('Gunakan link berbagi Google Drive.')
+   d.url=u.href
+  }catch{return msg('Periksa tautan HTTPS. Maksimal 4096 karakter.')}
+  if(!permit.checked)return msg('Konfirmasi izin penggunaan video.')
+  d.permit=true
+ }
  for(const k of ['sec','num','size','ratio','fps'])d[k]=$(k+'25').value
  msg('');lock(true);reset();progress(0,source==='file'?'Mengunggah video':'Menyiapkan ekspor')
  $('note25').textContent='Menghubungi server…'

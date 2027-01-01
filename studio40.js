@@ -14,9 +14,9 @@ const canvas=$('screen'),ctx=canvas.getContext('2d'),model=kitten(),uid=()=>cryp
 let p,index=0,time=0,db,job,tab=0,toastTimer,ac,record,url,dirty,locked=false
 const current=()=>p.scenes[index],total=()=>p.scenes.reduce((a,b)=>a+b.sec,0),start=i=>p.scenes.slice(0,i).reduce((a,b)=>a+b.sec,0)
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3900)}
-function on(id,fn){$(id).onclick=async()=>{try{if((locked||record)&&id!=='mic')return;if(job&&!['stop4'].includes(id))return;await fn()}catch(e){toast(e.message);console.error(e)}}}
+function on(id,fn){$(id).onclick=async()=>{try{if(locked||(record&&id!=='mic'))return;if(job&&!['stop4'].includes(id))return;if(['move','add','del'].includes(id)&&p.queue41&&!p.queue41.complete)return toast('Selesaikan antrean dahulu agar media tetap sesuai adegan.');await fn()}catch(e){toast(e.message);console.error(e)}}}
 function scene(line,i,sec=5){return {line,sec,act:acts[i%5],prompt:p.style+' • '+p.title+' • '+line,actor:p.person,voiceid:'nova',variant:i}}
-function init(){p={id:uid(),title:'Oyen dan ikan yang hilang',style:'Kartun 3D',format:'Cerita lucu',duration:30,ratio:'9:16',person:'Oyen',fur:'#ff9630',traits:'Kucing oren dengan lonceng emas',series:'Geng Kresek',episode:1,mood:'Jenaka',lang:'Indonesia',script:'',brand:'GENG KRESEK',sub:'Karaoke',accent:'#ffe564',filter:'Asli',gain:.23};generate(false)}
+function init(startNow=true){p={id:uid(),title:'Oyen dan ikan yang hilang',style:'Kartun 3D',format:'Cerita lucu',duration:30,ratio:'9:16',person:'Oyen',fur:'#ff9630',traits:'Kucing oren dengan lonceng emas',series:'Geng Kresek',episode:1,mood:'Jenaka',lang:'Indonesia',script:'',brand:'GENG KRESEK',sub:'Karaoke',accent:'#ffe564',filter:'Asli',gain:.23};if(startNow)generate(false)}
 const bath=['Makan?!','Itu sampo, Yen. Ayo mandi!','Mandi?!','Plip!','Bu, aku udah mandi!','Lho, kok cuma satu kaki?','Nyicil, Bu…','Besok yang ini!','Kwek!']
 function generate(show=true,lines){
  const n=p.person,t=p.title.trim();if(!t)return toast('Isi judul dulu.')
@@ -25,7 +25,7 @@ function generate(show=true,lines){
  if(!a.length&&p.format==='Cerita lucu'&&/mandi/i.test(t))a=bath
  if(!a.length)a=p.format==='Cerita lucu'?[t,n+' mendengar bunyi kresek.','Siapa di balik pintu itu?',n+' mengendap pelan…','Lho, itu ekorku sendiri!',p.series?'Bersambung…':'Ketahuan, deh!']:[t,'Apa yang sering terlewat?',p.format==='Gaming'?'Perhatikan gerakan ini.':'Mulai dari hal kecil.','Coba bandingkan hasilnya.',p.format==='Promo produk'?'Pesan sekarang!':'Bagaimana menurutmu?']
  if(a.length>180)return toast('Maksimum 180 adegan.')
- if(show&&p.scenes?.length){save();p.id=uid()}
+ if(show&&p.scenes?.length){save();p.id=uid()}delete p.queue41;
  const len=clamp(p.duration,a.length,1800)
  p.scenes=a.map((x,i)=>scene(x,i,Math.floor(len/a.length)+(i<len%a.length?1:0)));p.duration=len
  select(0);if(show){tabs(1);toast('Versi baru dibuat • draft lama tetap ada')}
@@ -37,21 +37,23 @@ function tabs(i){tab=i;['story','scene','sound'].forEach((k,j)=>{$(k).hidden=i!=
 ;['build','edit','voice'].forEach((k,i)=>on(k,()=>tabs(i)))
 const pk='title style format duration ratio person fur traits series episode mood lang script brand sub accent filter gain'.split(' '),sk='line sec act prompt actor voiceid'.split(' ')
 function fields(){
+ $('asset41').textContent=current().actor+' · '+(current().bg?'Visual siap':'Visual lokal')+' · '+(current().audio?'Audio siap':'Tanpa dubbing')
+ 
  for(let k of [...pk,...sk])$(k).value=(pk.includes(k)?p:current())[k]
  $('which').textContent=$('speaker').textContent='Adegan '+(index+1)+' / '+p.scenes.length
  $('info').textContent=(current().audio?'Dialog aktif':'Tanpa dialog audio')+(current().fx?' · Efek aktif':'')+' · '+(p.music?'Musik aktif':'Tanpa musik')
 }
 for(let k of [...pk,...sk])$(k).oninput=()=>{
  let obj=pk.includes(k)?p:current();obj[k]=$(k).type==='number'?Math.round(clamp($(k).value,1,1800)):$(k).value
- if(k==='sec')p.duration=total()
+ if(k==='sec'){p.duration=total();$('duration').value=p.duration;time=start(index)}
  draw();clearTimeout(dirty);dirty=setTimeout(()=>{save();strip()},400)}
-function select(i){index=clamp(i,0,p.scenes.length-1);time=start(index);fields();draw();strip();save()}
+function select(i){if(!processing)report();index=clamp(i,0,p.scenes.length-1);time=start(index);fields();draw();strip();save()}
 function buttons(id,items,fn){$(id).replaceChildren();for(let x of items){let b=document.createElement('button');b.textContent=x.name||x.title+' · '+new Date(x.updated).toLocaleString('id-ID');b.onclick=()=>fn(x);$(id).append(b)}}
 async function people(){buttons('people',(await all()).filter(x=>x.char),x=>{Object.assign(p,x.char);select(index)})}
 on('keep',async()=>{put({id:'char-'+p.person,name:p.person,char:{person:p.person,traits:p.traits,fur:p.fur,portrait:p.portrait}});await people();toast('Tokoh tersimpan')})
-on('lib',async()=>{save();buttons('entries',(await all()).filter(x=>x.scenes).sort((a,b)=>b.updated-a.updated),x=>{p=x;select(0);tabs(0);$('shelf').close()});$('shelf').showModal()})
-on('fresh',()=>{init();tabs(0);$('shelf').close()})
-on('ep',()=>{save();p.id=uid();p.episode++;p.title=(p.series||p.title)+' • Ep '+p.episode;p.script='';generate(false);toast('Draft episode baru')})
+on('lib',async()=>{save();buttons('entries',(await all()).filter(x=>x.scenes).sort((a,b)=>b.updated-a.updated),x=>{p=x;mode41(!!x.queue41?.demo);select(0);tabs(0);$('shelf').close()});$('shelf').showModal()})
+on('fresh',()=>{mode41(false);init();tabs(0);$('shelf').close()})
+on('ep',()=>{save();p.id=uid();delete p.queue41;p.episode++;p.title=(p.series||p.title)+' • Ep '+p.episode;p.script='';generate(false);toast('Draft episode baru')})
 on('watch',()=>{$('demo').showModal();$('demo').querySelector('video').play()});$('demo').onclose=()=>$('demo').querySelector('video').pause()
 on('remix',()=>{save();init();p.title='Oyen Takut Mandi';p.script=bath.join('\n');p.episode=2;p.scenes=bath.map((x,i)=>({...scene(x,i,[3,4,3,6,4,3,2,2,3][i]),actor:[1,5].includes(i)?'Ibu':'Oyen'}));select(0);tabs(1);toast('Naskah siap. Film referensi terpisah.')})
 on('gen',()=>generate());on('prev',()=>select(index-1));on('next',()=>select(index+1))
@@ -105,7 +107,7 @@ function strip(){
  let el=$('strip').children[index];$('strip').scrollLeft=el.offsetLeft-$('strip').offsetLeft-90
 }
 function seek(t){time=t;let j=0;while(j<p.scenes.length-1&&t>=start(j+1))j++;if(j!==index){asset(current().bg)?.pause?.();index=j;fields();[...$('strip').children].forEach((x,i)=>x.classList.toggle('on',i===index));$('strip').scrollLeft=index*82-100}draw()}
-$('seek4').oninput=()=>{if(!job&&!record)seek(+$('seek4').value)}
+$('seek4').oninput=()=>{if(!job&&!record&&!locked)seek(+$('seek4').value)}
 function data(f){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
 for(let [id,key] of Object.entries({logo4:'logo',photo:'portrait',pic:'bg',vid:'bg',fx4:'fx',dub:'audio',song:'music'}))$(id).onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>40*1024**2)return toast('Maksimal 40 MB per aset Studio');let obj=['portrait','music','logo'].includes(key)?p:current();obj[key]=await data(f);e.target.value='';select(index)}
 for(let [id,key] of Object.entries({unlogo:'logo',clear:'portrait',noSong:'music',reset:'bg',noFx:'fx',noDub:'audio'}))on(id,()=>{delete (['music','portrait','logo'].includes(key)?p:current())[key];select(index)})
@@ -113,7 +115,11 @@ on('say',()=>{let u=new SpeechSynthesisUtterance(current().line);u.lang={Indones
 on('mic',async()=>{if(record){record.stop();return}let stream=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[],target=current();record=new MediaRecorder(stream);record.ondataavailable=e=>chunks.push(e.data);record.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());target.audio=await data(new Blob(chunks,{type:record.mimeType}));record=null;$('mic').textContent='● Rekam suara';select(index)};record.start();$('mic').textContent='■ Selesai'})
 function download(blob,name){let b=document.createElement('a');b.href=URL.createObjectURL(blob);b.download=name;b.click();setTimeout(()=>URL.revokeObjectURL(b.href),60000)}
 on('json4',()=>download(new Blob([JSON.stringify(p)]),'Clipora40.json'))
-$('restore').onchange=async e=>{try{let q=JSON.parse(await e.target.files[0].text());if(!q.scenes?.length||q.scenes.length>180||!['9:16','16:9','1:1','4:5'].includes(q.ratio)||q.scenes.some(c=>typeof c.line!=='string'||!(c.sec>=1&&c.sec<=1800)||typeof c.sec!=='number')||[q.music,q.portrait,q.logo,...q.scenes.flatMap(c=>[c.audio,c.bg,c.fx])].some(a=>a&&!/^data:(image|audio|video)\//.test(a)))throw Error();save();p=q;p.id=uid();select(0)}catch{toast('Backup tidak valid')}}
+$('restore').onchange=async e=>{try{let q=JSON.parse(await e.target.files[0].text());if(!q.scenes?.length||q.scenes.length>180||!['9:16','16:9','1:1','4:5'].includes(q.ratio)||q.scenes.some(c=>typeof c.line!=='string'||!(c.sec>=1&&c.sec<=1800)||typeof c.sec!=='number')||[q.music,q.portrait,q.logo,...q.scenes.flatMap(c=>[c.audio,c.bg,c.fx])].some(a=>a&&!/^data:(image|audio|video)\//.test(a)))throw Error();if(!Array.isArray(q.scenes)||typeof q.title!=='string'||typeof q.script!=='string')throw Error()
+ const queue=q.queue41
+ if(queue&&(!Array.isArray(queue.lines)||!Number.isInteger(queue.n)||queue.n<1||queue.n>30||queue.lines.some(x=>typeof x!=='string')))throw Error()
+ save();p=q;p.id=uid();mode41(!!queue?.demo);select(0);tabs(0)
+ }catch{toast('Backup tidak valid')}finally{e.target.value=''}}
 function stamp(n){return new Date(n*1000).toISOString().slice(11,23).replace('.',',')}
 on('srt4',()=>download(new Blob([p.scenes.map((c,i)=>(i+1)+'\n'+stamp(start(i))+' --> '+stamp(start(i+1))+'\n'+c.line).join('\n\n')]),'Clipora.srt'))
 on('plan4',()=>{save();sessionStorage.plan40=p.title;location.href='./index.html#plan40'})
@@ -128,21 +134,21 @@ function finish(cancel){
 on('stop4',()=>finish(true))
 async function run(exp){
  if(!window.MediaRecorder&&exp)return toast('Browser belum mendukung perekaman.')
- save();let j=job={nodes:[]};busy4(true);$('note4').textContent='Menyiapkan media…'
+ save();let j=job={nodes:[],title:p.title};busy4(true);$('note4').textContent='Menyiapkan media…'
  try{
  ac ||= new AudioContext();await ac.resume()
  let dest=exp?ac.createMediaStreamDestination():ac.destination,offset=exp||time>=total()-.05?0:time,buf=new Map()
  for(let c of p.scenes){let m=asset(c.bg);if(m?.tagName==='VIDEO'){m.pause();m.currentTime=0}if(m&&!(m.naturalWidth||m.readyState>=2))await new Promise((ok,no)=>{m.addEventListener(m.tagName==='VIDEO'?'loadeddata':'load',ok,{once:true});setTimeout(()=>no(Error('Visual gagal dimuat')),8000)})}
  for(let src of new Set([p.music,...p.scenes.flatMap(c=>[c.audio,c.fx])].filter(Boolean)))buf.set(src,await ac.decodeAudioData(await (await fetch(src)).arrayBuffer()))
  if(job!==j)return
- if(exp)$('result4').replaceChildren();size(exp?+$('quality').value:540);seek(offset)
+ size(exp?+$('quality').value:540);seek(offset)
  if(exp){
  const stream=canvas.captureStream(24);stream.addTrack(dest.stream.getAudioTracks()[0])
  let type=['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!type)throw Error('Encoder video tidak tersedia')
  let chunks=[],r=j.rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:5000000})
  r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};r.onerror=()=>{finish(true);toast('Encoder gagal. Coba 480p.')};r.onstop=()=>{
- stream.getTracks().forEach(x=>x.stop());if(j.cancel||!chunks.length)return
- let blob=new Blob(chunks,{type:r.mimeType}),a=document.createElement('a');if(url)URL.revokeObjectURL(url);a.href=url=URL.createObjectURL(blob);a.className='download';a.download='Clipora40.'+(type.includes('mp4')?'mp4':'webm');a.textContent='↓ Unduh '+a.download;$('result4').replaceChildren(a);$('note4').textContent='Ekspor selesai · unduh sebelum keluar';a.style.display='block'}
+ stream.getTracks().forEach(x=>x.stop());if(j.cancel)return;if(!chunks.length){$('note4').textContent='Ekspor kosong. Coba 480p.';return}
+ let blob=new Blob(chunks,{type:r.mimeType}),a=document.createElement('a');if(url)URL.revokeObjectURL(url);a.href=url=URL.createObjectURL(blob);a.className='download';a.download='Clipora40.'+(type.includes('mp4')?'mp4':'webm');a.textContent='↓ Unduh ekspor terakhir · '+j.title+' · '+a.download;$('result4').replaceChildren(a);$('note4').textContent='Ekspor selesai · unduh sebelum keluar';a.style.display='block'}
  r.start(1000)}
  let analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.connect(dest);let samples=new Float32Array(1024)
  let at=ac.currentTime
@@ -167,19 +173,201 @@ async function ai(kind){
  else if(kind==='change')prompt+=' / '+c.line+' / '+$('rev').value
  else if(kind==='picture')prompt+=' / '+c.prompt
  else prompt+=' / character portrait, centered'
- let r=await fetch(host+'/api/studio40',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},redirect:'error',body:JSON.stringify({kind,prompt,voice:c.voiceid}),signal:AbortSignal.timeout(160000)})
+ let r=await fetch(host+'/api/studio40',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},redirect:'error',body:JSON.stringify({kind,prompt,voice:voices.includes(c.voiceid)?'nova':c.voiceid}),signal:AbortSignal.timeout(160000)})
  if(!r.ok)throw Error(r.status===404?'Perbarui server Railway V4.':(await r.json()).detail||'AI gagal')
  let {result}=await r.json()
  if(kind==='ai'){p.script=result;generate()}
  else{if(kind==='change')c.line=result;if(kind==='tts')c.audio=result;if(kind==='picture')c.bg=result;if(kind==='face')p.portrait=result;select(index)}
  }finally{locked=false;busy4(false);$('meter').textContent='Studio'}
 }
-for(let k of ['ai','picture','face','change','tts'])on(k,()=>ai(k))
+const voices=['Puck','Kore','Aoede','Charon','Zephyr']
+const mapVoice={nova:'Kore',alloy:'Puck',onyx:'Charon',shimmer:'Aoede',echo:'Zephyr'}
+const vname=x=>voices.includes(x)?x:mapVoice[x]||'Kore'
+$('voiceid').insertAdjacentHTML('afterbegin',voices.map(v=>'<option>'+v+'</option>').join(''))
+$('story').querySelector('.hero').remove()
+$('story').querySelector('p').remove()
+$('story').insertAdjacentHTML('afterbegin',`
+<div class="engine"><div class=row><small>✦ &nbsp; FREE AI EDITION</small><span id=link41></span></div>
+<h2>Generate All</h2><p>Dari judul ke adegan bersuara.</p>
+<div id=modes><button id=online41>Gemini + FLUX</button><button id=local41>Demo Oyen</button></div></div>`)
+$('story').insertBefore($('gen').parentNode,$('script').parentNode.nextSibling)
+$('title').parentNode.insertAdjacentHTML('afterend',`
+<div class=row id=pick41><label>Jumlah adegan<select id=count41><option value=0>Otomatis</option><option>3</option><option>5</option><option>8</option><option>10</option><option>15</option><option>20</option><option>30</option></select></label><label>Produksi<select id=parts41><option value=all>Gambar + suara</option><option value=visual>Hanya gambar</option><option value=dub>Hanya suara</option><option value=script>Naskah saja</option></select></label></div>
+<div id=sample41 hidden><img src=oyen40.jpg width=78><div><small>DEMO LOKAL • 30 DETIK</small><h3>Oyen Takut Mandi</h3>9 adegan · audio bawaan</div></div>`)
+$('ratio').parentNode.parentNode.insertAdjacentHTML('afterend',`
+<label style="margin:12px 0"><input id=auto41 type=checkbox style="width:auto;margin:0 5px 0 0"> Ekspor otomatis setelah semua adegan siap</label><button id=all41>✦ &nbsp; Generate All</button><div id=help41></div>
+<details id=settings41><summary>Mesin AI & pemakaian</summary>
+<p>Untuk paket gratis, gunakan proyek Gemini tanpa penagihan dan Workers Free. Aplikasi tidak dapat mengecek tagihan akun. Railway punya kuota sendiri.</p>
+<label>URL server Railway<input id=base41 type=url placeholder="https://…up.railway.app"></label>
+<label>CLIPORA_KEY untuk sesi ini<input id=token41 type=password autocomplete=off></label>
+<button id=connect41>Periksa koneksi</button><p id=check41></p>
+<label>Batas permintaan per hari di browser ini<input id=limit41 type=number min=1 max=999 value=60></label>
+<p id=usage41></p>
+<label>Tombol ✦ satuan<select id=provider41><option>Gemini + Cloudflare</option><option>OpenAI V4.0 (opsional)</option></select></label>
+<p>Kunci penyedia hanya di Railway. Generate All selalu memakai Gemini/Cloudflare atau demo lokal. Tidak ada peralihan otomatis ke OpenAI.</p></details>`)
+$('story').insertAdjacentHTML('beforeend','<p>Buat adegan memakai pola lokal. Tombol ✦ satuan mengikuti mesin AI pilihanmu.</p><div class=row>'+btn('watch','▶ Film Oyen 3D')+btn('remix','Pakai naskah')+'</div>')
+$('editor').insertAdjacentHTML('beforebegin','<div id=q41 hidden><div class=row><b id=stage41></b><small id=score41></small></div><progress id=bar41 max=1></progress><div id=steps41></div><p id=msg41></p><div class=row><button id=pause41>Jeda</button><button id=resume41>Lanjutkan</button><button id=dismiss41>Tutup</button></div></div>')
+$('editor').insertAdjacentHTML('beforebegin','<div id=left41></div>')
+$('left41').append($('q41'),$('editor'))
+$('scene').insertAdjacentHTML('afterbegin','<p id=asset41></p>')
+$('sound').insertAdjacentHTML('afterbegin','<p>Suara Gemini • Puck, Kore, Aoede, Charon, Zephyr. Nama suara lama dipetakan otomatis.</p>')
+let offline=false,halt=false,processing=false
+$('base41').value=sessionStorage.cp25host||localStorage.cp25host||''
+$('limit41').value=localStorage.cap41||60
+$('limit41').onchange=()=>{localStorage.cap41=$('limit41').value=Math.round(clamp($('limit41').value,1,999));usage()}
+const dayKey=()=>'clipora41-usage-'+new Date().toISOString().slice(0,10)
+function usage(k){
+ const key=dayKey()
+ let u
+ try{u=JSON.parse(localStorage.getItem(key)||'{"text":0,"image":0,"audio":0}')}catch{}
+ if(!u||!['text','image','audio'].every(x=>Number.isSafeInteger(u[x])&&u[x]>=0)){
+  $('usage41').textContent='Penghitung lokal rusak. Permintaan AI dijeda hingga reset 07.00 WIB.'
+  if(k)throw Error($('usage41').textContent)
+  return
+ }
+ const n=u.text+u.image+u.audio,cap=+localStorage.cap41||60
+ if(k){if(n>=cap)throw Error('Batas lokal tercapai. Lanjutkan setelah pukul 07.00 WIB atau atur batas di Mesin AI.');u[k]++;localStorage.setItem(key,JSON.stringify(u))}
+ $('usage41').textContent='Permintaan hari ini • teks '+u.text+' · gambar '+u.image+' · suara '+u.audio+' / batas gabungan '+cap+'. Termasuk percobaan gagal. Reset 07.00 WIB. Bukan saldo resmi.'
+}
+usage()
+function mode41(v){
+ offline=v
+ $('online41').classList.toggle('on',!v);$('local41').classList.toggle('on',v)
+ $('sample41').hidden=!v;$('pick41').hidden=v
+ for(let el of [$('title').parentNode,$('style').parentNode.parentNode,$('ratio').parentNode.parentNode])el.hidden=v
+ $('link41').textContent=v?'● Lokal':sessionStorage.cp25token?'● Sesi tersedia':'○ Belum terhubung'
+ $('help41').textContent=v?'Tanpa API. Menggunakan dialog dan audio contoh Oyen, bukan hasil AI baru.':'Judul saja sudah cukup. Isi naskah di bawah untuk memakai kalimat sendiri. Akun berbayar dapat dikenai biaya.'
+ $('all41').textContent=v?'▶  Generate All · Demo':'✦  Generate All'
+}
+mode41(false)
+on('online41',()=>mode41(false));on('local41',()=>mode41(true))
+async function api41(body,host=sessionStorage.cp25host,key=sessionStorage.cp25token){
+ if(!host||!key){$('settings41').open=true;throw Error('Hubungkan Railway V4.1 di Mesin AI terlebih dahulu.')}
+ if(body)usage(body.kind==='tts'?'audio':['picture','face'].includes(body.kind)?'image':'text')
+ let r=await fetch(host+'/api/studio41',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(145000),redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'})
+ if(!r.ok){let d=await r.json().catch(()=>({}));throw Error(r.status===404?'Unggah server.py V4.1 ke Railway.':d.detail||'Server gagal '+r.status)}
+ return r.json()
+}
+on('connect41',async()=>{
+ let host=new URL($('base41').value.trim()).origin
+ if(!host.startsWith('https://')&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(host))throw Error('Gunakan alamat HTTPS.')
+ let key=$('token41').value.trim()||(host===sessionStorage.cp25host?sessionStorage.cp25token:'')
+ if(!key)throw Error('Isi CLIPORA_KEY.')
+ $('check41').textContent='Memeriksa…'
+ try{let q=await api41(null,host,key)
+ $('check41').textContent='Variabel Gemini '+(q.gemini?'✓':'belum ada')+' · Cloudflare '+(q.cloudflare?'✓':'belum ada')+'. Akses model diuji saat generate.'
+ sessionStorage.cp25host=host;sessionStorage.cp25token=key;$('token41').value='';mode41(false)}
+ catch(e){$('check41').textContent=e.message}
+})
+function brief(){return [p.title,p.series,'episode '+p.episode,p.lang,p.mood,p.style,p.format,p.person,p.traits,p.ratio].join(' / ')}
+async function single41(kind){
+ if($('provider41').selectedIndex)return ai(kind)
+ if(!sessionStorage.cp25token){tabs(0);$('settings41').open=true;return toast('Hubungkan Railway di Mesin AI.')}
+ if(!confirm('Kirim teks ke '+(['picture','face'].includes(kind)?'Cloudflare':'Gemini')+' via Railway? Cek paket dan kuota akun.'))return
+ locked=true;busy4(true);$('meter').textContent='Memproses…'
+ try{
+ let c=current(),prompt=brief()
+ if(kind==='tts')prompt=c.line
+ else if(kind==='ai')prompt+=' / '+p.duration+' detik. '+p.script.slice(0,4000)
+ else if(kind==='face')prompt+=' / centered portrait'
+ else if(kind==='change')prompt+=' / '+c.line+' / '+$('rev').value
+ else prompt+=' / '+c.prompt
+ let r=await api41({kind,prompt,voice:vname(c.voiceid),mood:p.mood})
+ if(kind==='ai'){p.script=r.result;generate()}
+ else{if(kind==='face')p.portrait=r.result;if(kind==='picture')c.bg=r.result;if(kind==='change')c.line=r.result
+ if(kind==='tts'){c.audio=r.result;c.sec=Math.max(c.sec,Math.ceil(r.seconds));p.duration=total()}
+ select(index)}
+ }finally{locked=false;busy4(false);$('meter').textContent='Studio'}
+}
+function report(message){
+ const q=p.queue41;if(!q){$('q41').hidden=true;return}
+ $('q41').hidden=false
+ let rows=q.ready?p.scenes:[],n=q.n,art=q.art?rows.filter(c=>c.bg).length:0,aud=q.audio?rows.filter(c=>c.audio).length:0
+ let done=+q.ready+art+aud,goal=1+n*(+q.art + +q.audio);if(q.complete)done=goal
+ $('stage41').textContent=(q.demo?'Demo lokal':'Generate All')+' · '+(q.complete?'Selesai':processing?'Berjalan':'Dijeda')
+ $('bar41').value=done/goal;$('score41').textContent=Math.round(100*done/goal)+'%'
+ $('steps41').textContent='Naskah '+(q.ready?'✓':'…')+'   •   '+(q.demo?(model?'Model 3D':'Kartun 2D'):q.art?'Visual '+art+'/'+n:'Visual lokal')+'   •   '+(q.audio?'Suara '+aud+'/'+n:'Tanpa suara')
+ $('msg41').textContent=message||(q.complete?'Pilih adegan atau tekan Putar.':'Lanjutkan dari hasil terakhir.')
+ $('pause41').hidden=!processing;$('resume41').hidden=processing||q.complete;$('dismiss41').hidden=processing
+}
+function checkpoint(){
+ if(!db)throw Error('Penyimpanan browser diperlukan.')
+ clearTimeout(dirty);p.updated=Date.now()
+ return new Promise((ok,no)=>{let tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put(p);tx.oncomplete=()=>{localStorage.cp40id=p.id;ok()};tx.onabort=()=>no(Error('Penyimpanan penuh. Unduh backup.'))})
+}
+async function generate41(){
+ if(locked||job||record||processing)return
+ let q=p.queue41;if(!q||q.complete)return
+ locked=processing=true;halt=false;busy4(true)
+ $('q41').hidden=false;$('q41').scrollIntoView({block:'nearest'})
+ let msg=''
+ try{
+ await checkpoint();report('Memeriksa konfigurasi…')
+ if(!q.demo){
+ let cfg=await api41()
+ if(((!q.ready&&!q.lines.length)||q.audio)&&!cfg.gemini)throw Error('Set GEMINI_API_KEY di Railway.')
+ if(q.art&&!cfg.cloudflare)throw Error('Set CF_API_TOKEN dan CF_ACCOUNT_ID di Railway.')
+ }
+ let demoAudio
+ if(q.demo){
+  const r=await fetch('demo41.json')
+  if(!r.ok)throw Error('demo41.json tidak tersedia.')
+  demoAudio=await r.json()
+  if(!Array.isArray(demoAudio)||demoAudio.length!==q.n||demoAudio.some(s=>typeof s!=='string'||!/^data:audio\/[^;,]+;base64,.+/.test(s)))throw Error('Audio demo tidak lengkap. Periksa demo41.json.')
+ }
+ if(!q.ready&&!halt){
+ report(q.demo?'Menyiapkan naskah Oyen…':'Menyusun storyboard…')
+ let board=q.lines.length?q.lines.map((x,i)=>({line:x,visual:x,actor:q.demo&&[1,5].includes(i)?'Ibu':p.person})):(await api41({kind:'board',prompt:brief()+' / total '+p.duration+' seconds, about '+Math.max(1,Math.round(p.duration*2/q.n))+' words per line.',count:q.n})).result
+ let speakers=[p.person]
+ p.scenes=board.map((r,i)=>{let actor=r.actor||p.person;if(!speakers.includes(actor))speakers.push(actor)
+ let d=q.demo?[3,4,3,6,4,3,2,2,3][i]:Math.floor(p.duration/q.n)+(i<p.duration%q.n?1:0)
+ return {...scene(r.line,i,d),prompt:r.visual,actor,voiceid:voices[speakers.indexOf(actor)%voices.length]}})
+ p.script=p.scenes.map(c=>c.line).join('\n');q.ready=true;index=time=0;fields();draw();strip();await checkpoint()
+ }
+ for(let i=0;!halt&&i<p.scenes.length;i++){
+ let c=p.scenes[i];if((!q.art||c.bg)&&(!q.audio||c.audio))continue
+ if(q.art&&!c.bg){
+ report('FLUX • gambar '+(i+1)+' dari '+q.n)
+ c.bg=(await api41({kind:'picture',prompt:brief()+' / '+c.prompt})).result;await checkpoint()
+ }
+ if(!halt&&q.audio&&!c.audio){
+ report((q.demo?'Audio bawaan':'Gemini TTS')+' • '+c.actor+' / '+(i+1))
+ if(q.demo){await new Promise(r=>setTimeout(r,140));c.audio=demoAudio[i]}
+ else{let r=await api41({kind:'tts',voice:vname(c.voiceid),prompt:c.line,mood:p.mood+' • '+p.lang});c.audio=r.result;c.sec=Math.max(c.sec,Math.ceil(r.seconds+.05));p.duration=total()}
+ await checkpoint()
+ }
+ seek(start(i));strip();report('Adegan '+(i+1)+' disimpan.')
+ }
+ if(!halt){q.complete=true;p.duration=total();try{await checkpoint()}catch(e){q.complete=false;throw e}tabs(1);select(0);msg=(q.demo?'Audio contoh siap. ':'')+'Durasi '+total()+' detik. Tekan Putar lalu Ekspor.'}
+ }catch(e){msg=e.message+' Progres disimpan sejauh tersedia.'}
+ finally{processing=locked=false;busy4(false);fields();draw();report(msg)}
+ if(q.complete&&q.autoExport&&!halt){$('preview').scrollIntoView({block:'start'});await run(true)}
+}
+$('pause41').onclick=()=>{halt=true;report('Menunggu permintaan aktif selesai…')}
+$('resume41').onclick=()=>{if(!job&&!record&&!locked&&p.queue41&&p.queue41.ready&&p.scenes.length!==p.queue41.n)return toast('Jumlah adegan berubah. Buat antrean baru.');generate41()}
+$('dismiss41').onclick=()=>{$('q41').hidden=true}
+on('all41',async()=>{
+ const demo=offline
+ if(!demo&&!sessionStorage.cp25token){$('settings41').open=true;$('settings41').scrollIntoView();return toast('Hubungkan Railway V4.1 dahulu.')}
+ if(!demo&&!p.title.trim())return toast('Isi judul.')
+ let lines=demo?bath:p.script.split('\n').map(l=>l.trim()).filter(Boolean)
+ const n=lines.length||+$('count41').value||Math.min(30,Math.ceil(p.duration/6)),part=$('parts41').value
+ const art=!demo&&['all','visual'].includes(part),audio=demo||['all','dub'].includes(part)
+ if(!demo&&(n>30||n>p.duration))return toast('Maksimal 30 adegan per antrean. Sediakan ≥ 1 detik tiap adegan.')
+ if(!demo&&!confirm('Buat '+n+' adegan? '+(lines.length?'Pakai naskah sendiri.':'1 naskah Gemini.')+' '+(art?n:0)+' gambar, '+(audio?n:0)+' dubbing. Teks dikirim ke penyedia terkait lewat Railway. Akun berbayar bisa ditagih.'))return
+ save();if(demo){init(false);p.title='Oyen Takut Mandi';p.episode=2}
+ p.id=uid();p.queue41={autoExport:$('auto41').checked,n,lines,art,audio,demo,ready:false,complete:false}
+ p.scenes=[scene(p.title,0,Math.max(1,p.duration))];p.portrait=demo?null:p.portrait;index=time=0;fields();draw();strip()
+ if($('auto41').checked){ac ||= new AudioContext();await ac.resume()}
+ await generate41()
+})
+
+for(let k of ['ai','picture','face','change','tts'])on(k,()=>single41(k))
 window.onpagehide=()=>{if(record)record.stop();save();finish(true)}
 if(!model)$('note4').textContent='WebGL2 tidak tersedia. Memakai kartun 2D.'
 if(location.protocol==='file:')toast('Gunakan GitHub Pages agar penyimpanan stabil.')
 const req=indexedDB.open('clipora-studio-40',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('drafts',{keyPath:'id'})
-req.onsuccess=async()=>{db=req.result;let a=await all();p=a.find(x=>x.id===localStorage.cp40id&&x.scenes);if(!p)init();else select(0);people()}
+req.onsuccess=async()=>{db=req.result;let a=await all();p=a.find(x=>x.id===localStorage.cp40id&&x.scenes);if(!p)init();else {select(0);if(p.queue41?.demo)mode41(true)}people()}
 req.onerror=()=>{init();toast('Penyimpanan lokal gagal. Gunakan Backup proyek.')}
 })()
