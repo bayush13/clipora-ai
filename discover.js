@@ -38,7 +38,34 @@ function update22(){
  health.innerHTML='<b class="'+(state==='Connected'?'ok':'')+'">'+state+'</b> <span>'+esc(snapshot.region||'ID')+' · '+(time?new Date(time).toLocaleString(loc()):'—')+'</span>'
  updated.textContent=health.textContent;rankList();showFeed()
 }
+function category432(x){
+ const text=x.title+' '+(x.channel||'')
+ if(/podcast|podkes|podkas|podcas|talk ?show|bincang|wawancara|obrolan/i.test(text))return 'Podcast'
+ if(x.game||/gaming|gameplay/i.test(text))return 'Game'
+ return ({20:'Game',27:'Edukasi',17:'Olahraga',25:'Berita',28:'Teknologi',22:'Vlog',24:'Hiburan',23:'Hiburan',1:'Hiburan'})[x.raw[11]]||'Lainnya'
+}
+function trend432(x){
+ const h=x.raw[8]?.slice(-3)
+ if(!Array.isArray(h)||h.length!==3||h.some(r=>!Array.isArray(r)||!Number.isFinite(Date.parse(r[0]))||!Number.isFinite(r[1])))return 'Data belum cukup'
+ const age=Date.now()-Date.parse(h[2][0])
+ if(age<0||age>12*3600000||x.speed===null||Date.parse(h[1][0])-Date.parse(h[0][0])<900000||h[1][1]<h[0][1]||h[2][1]<h[1][1])return 'Data belum cukup'
+ return x.rising?'Sedang naik':'Tidak naik'
+}
+function matches432(x){
+ const cat=$('cat432').value,state=$('trend432').value,name=$('channel432').value.toLowerCase().trim()
+ return (!cat||category432(x)===cat)&&(!state||trend432(x)===state)&&String(x.channel||'').toLowerCase().includes(name)
+}
+for(const id of ['cat432','channel432','trend432'])$(id).oninput=()=>{if($('trend432').value)sort22.value='score';showFeed()}
+$('clear432').onclick=()=>{
+ for(const id of ['cat432','channel432','trend432'])$(id).value=''
+ changeTab(1)
+}
+$('start432').onclick=()=>window.short432($('paste432').value.trim())
+$('paste432').onkeydown=e=>{if(e.key==='Enter')$('start432').click()}
+
 function showFeed(){
+ $('short432').hidden=[3,4].includes(tab22)
+
  menu22.innerHTML=tabs22.map((n,i)=>'<button class="'+(tab22===i?'chosen':'')+'" onclick="changeTab('+i+')">'+n+(i===5?' '+Object.keys(archive).length:'')+'</button>').join('')
  gamePanel.hidden=tab22!==3;results22.hidden=tab22===3;toolbar.hidden=tab22===4;links22.hidden=tab22!==4
  if(tab22===3)return
@@ -50,12 +77,12 @@ function showFeed(){
  let saved=Object.values(archive).map(a=>rows22.find(x=>x.id===a[0])||analyse(a))
  let fav=x=>(tab22===0?Math.min(24,6*(weights[x.game]||0)):0)
  let metric=x=>sort==='score'?(x.score??-1)+fav(x):sort==='new'?x.publishedMs||0:sort==='rising'?+x.rising:+(x[sort]??-1)
- selected22=(tab22===5?saved:rows22).filter(x=>(tab22!==2||x.brief)&&(!days||x.publishedMs>=Date.now()-864e5*days)&&(sort!=='rising'||x.rising)&&[x.title,x.channel,x.game].join(' ').toLowerCase().includes(q)).sort((a,b)=>metric(b)-metric(a))
- hint22.textContent=selected22.length+' video · '+(tab22===0?tr('Dari minat lokal dan skor video','Local preferences and score'):tab22===2?tr('Kandidat ≤ 3 menit atau #Shorts','Candidates ≤ 3 min or #Shorts'):tab22===5?tr('Tersimpan di perangkat ini','Saved on this device'):tr('YouTube Gaming • sampel populer','YouTube Gaming • popular sample'))
+ selected22=(tab22===5?saved:rows22).filter(x=>matches432(x)&&(tab22!==2||x.brief)&&(!days||x.publishedMs>=Date.now()-864e5*days)&&(sort!=='rising'||trend432(x)==='Sedang naik')&&[x.title,x.channel,x.game].join(' ').toLowerCase().includes(q)).sort((a,b)=>metric(b)-metric(a))
+ hint22.textContent=selected22.length+' video · '+(tab22===0?tr('Dari minat lokal dan skor video','Local preferences and score'):tab22===2?tr('Kandidat ≤ 3 menit atau #Shorts','Candidates ≤ 3 min or #Shorts'):tab22===5?tr('Tersimpan di perangkat ini','Saved on this device'):tr('YouTube • koleksi Radar','YouTube Gaming • popular sample'))
  feed22.innerHTML=selected22.map((x,i)=>{
  let tag=x.live==='live'?'LIVE':fmtTime(x.duration),src='https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/mqdefault.jpg'
  let cover=demo22?'<div class="artDemo a'+(x.raw[10]||0)+'"></div>':'<img loading=lazy referrerpolicy=no-referrer src="'+src+'" onerror="this.hidden=true" alt="">'
- return '<article class=video22><div class=shot22>'+(demo22?cover:'<a target=_blank rel=noopener href="https://youtu.be/'+encodeURIComponent(x.id)+'">'+cover+'</a>')+'<span class=score22 title="Viral Score">↗ '+(x.score??'—')+'</span>'+(tag?'<span class=dur22>'+tag+'</span>':'')+'<button aria-label="Saved" class="save22 '+(archive[x.id]?'marked':'')+'" onclick="save22('+i+')">'+icon(archive[x.id]?'bookmark-check':'bookmark')+'</button></div><div class=desc22><small>'+(x.rising?'<b class=up>Rising • </b>':'')+esc(x.channel||x.game||'YouTube')+(x.publishedMs?' · '+day22(x.publishedMs):'')+'</small><h3 translate=no>'+esc(x.title)+'</h3><div class=counts><span>'+icon('eye')+shortNum(x.views)+'</span><span>'+icon('heart')+shortNum(x.likes)+'</span><span>'+icon('activity')+(x.rate===null?'—':(x.speed==null?'≈':'')+shortNum(x.rate)+'/h')+'</span></div><div class=actions22><a target=_blank rel=noopener href="'+(demo22?'https://www.youtube.com/results?search_query='+encodeURIComponent(x.game):'https://youtu.be/'+encodeURIComponent(x.id))+'">'+icon('play')+tr('Tonton','Watch')+'</a><button onclick="inspire('+i+')">'+icon('sparkles')+tr('Buat ide','Get idea')+'</button></div><button style="margin-top:9px;justify-content:center" onclick="openDirect(demo22?&quot;DEMO&quot;:&quot;https://youtu.be/&quot;+selected22['+i+'].id)">Direct Studio ↗</button><button style="margin-top:6px;justify-content:center;color:#aeeaff" onclick="open25(demo22?&quot;DEMO&quot;:&quot;https://youtu.be/&quot;+selected22['+i+'].id)">Railway Cloud ↗</button></div></article>'
+ return '<article class=video22><div class=shot22>'+(demo22?cover:'<a target=_blank rel=noopener href="https://youtu.be/'+encodeURIComponent(x.id)+'">'+cover+'</a>')+'<span class=score22 title="Viral Score">↗ '+(x.score??'—')+'</span>'+(tag?'<span class=dur22>'+tag+'</span>':'')+'<button aria-label="Saved" class="save22 '+(archive[x.id]?'marked':'')+'" onclick="save22('+i+')">'+icon(archive[x.id]?'bookmark-check':'bookmark')+'</button></div><div class=desc22><small>'+(trend432(x)==='Sedang naik'?'<b class=up>Rising • </b>':'')+esc(x.channel||x.game||'YouTube')+(x.publishedMs?' · '+day22(x.publishedMs):'')+'</small><h3 translate=no>'+esc(x.title)+'</h3><div class=counts><span>'+icon('eye')+shortNum(x.views)+'</span><span>'+icon('heart')+shortNum(x.likes)+'</span><span>'+icon('activity')+(x.rate===null?'—':(x.speed==null?'≈':'')+shortNum(x.rate)+'/h')+'</span></div><span class=trend432>'+category432(x)+' · '+trend432(x)+'</span>'+(!demo22&&!['live','upcoming'].includes(x.live)?'<button class=cut432 onclick="short432(&quot;https://youtu.be/&quot;+selected22['+i+'].id)">Buat Short & edit</button>':'')+'<div class=actions22><a target=_blank rel=noopener href="'+(demo22?'https://www.youtube.com/results?search_query='+encodeURIComponent(x.game):'https://youtu.be/'+encodeURIComponent(x.id))+'">'+icon('play')+tr('Tonton','Watch')+'</a><button onclick="inspire('+i+')">'+icon('sparkles')+tr('Buat ide','Get idea')+'</button></div><button style="margin-top:9px;justify-content:center" onclick="openDirect(demo22?&quot;DEMO&quot;:&quot;https://youtu.be/&quot;+selected22['+i+'].id)">Direct Studio ↗</button><button style="margin-top:6px;justify-content:center;color:#aeeaff" onclick="open25(demo22?&quot;DEMO&quot;:&quot;https://youtu.be/&quot;+selected22['+i+'].id)">Railway Cloud ↗</button></div></article>'
  }).join('')||'<div class="panel empty22">'+(tab22===5?tr('Ketuk ikon bookmark di thumbnail untuk menyimpan referensi.','Tap the bookmark to save a video.'):rows22.length?tr('Tidak ada kecocokan. Coba Semua waktu atau ubah filter.','No matches. Try All time or change the filter.'):tr('Data video belum tersedia. Cek Radar di GitHub Actions.','No videos yet. Check Radar in GitHub Actions.'))+'</div>'
  lucide.createIcons()
 }
@@ -85,7 +112,7 @@ async function trends(){
  if(!key.value.trim())return feed.textContent=tr('Isi kunci khusus browser.','Enter a browser key.')
  try{let query=new URLSearchParams({part:'snippet,statistics,contentDetails',chart:'mostPopular',videoCategoryId:20,maxResults:50,key:key.value.trim()});if(region.value)query.set('regionCode',region.value)
  let response=await fetch('https://www.googleapis.com/youtube/v3/videos?'+query);if(!response.ok)throw Error()
- const payload=await response.json();manual22=true;snapshot={...read22('cliporaRadar22',{}),region:region.value||'Global',videoAt:new Date().toISOString(),videos:payload.items.map(x=>{let s=x.snippet,m=x.contentDetails.duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);return [x.id,s.title,x.statistics.viewCount,s.channelTitle,x.statistics.likeCount,m?3600*(+m[1]||0)+60*(+m[2]||0)+(+m[3]||0):null,s.publishedAt,'',[],s.liveBroadcastContent]})};key.value='';update22();changeTab(1);go(2)}catch{feed.textContent=tr('Cek kunci, kuota dan izin YouTube.','Check key, quota and YouTube access.')}}
+ const payload=await response.json();manual22=true;snapshot={...read22('cliporaRadar22',{}),region:region.value||'Global',videoAt:new Date().toISOString(),videos:payload.items.map(x=>{let s=x.snippet,m=x.contentDetails.duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);return [x.id,s.title,x.statistics.viewCount,s.channelTitle,x.statistics.likeCount,m?3600*(+m[1]||0)+60*(+m[2]||0)+(+m[3]||0):null,s.publishedAt,'',[],s.liveBroadcastContent,0,s.categoryId]})};key.value='';update22();changeTab(1);go(2)}catch{feed.textContent=tr('Cek kunci, kuota dan izin YouTube.','Check key, quota and YouTube access.')}}
 speed22.setAttribute('aria-label','RGB speed')
 guide22.textContent=tr('Viral Score 0–100 adalah perkiraan CLIPORA dari views (40), laju views (40) dan rasio likes (20). Data yang hilang tidak menambah poin. ≈ memakai rata-rata sejak terbit, lalu diganti selisih dua pembaruan. Rising berarti laju naik minimal 15% dalam tiga sampel. Filter waktu berdasarkan tanggal upload dalam daftar populer terbaru. Shorts hanya kandidat. For You belajar dari bookmark dan ide di perangkat ini. Refresh mengambil file terbaru dari GitHub.','Score uses views (40), velocity (40) and like rate (20). Missing data earns no points. ≈ is a lifetime average. Rising requires 15% faster growth over three samples. Filters use upload dates in the current popular list. Shorts are candidates. For You learns locally from bookmarks and ideas.')
 if(demo22)archive={}

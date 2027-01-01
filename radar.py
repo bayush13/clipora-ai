@@ -18,8 +18,27 @@ def update(old,clock):
  try:
   if not os.getenv('YT_KEY'):raise ValueError('no key')
   query=urllib.parse.urlencode(dict(part='snippet,statistics,contentDetails',chart='mostPopular',regionCode='ID',videoCategoryId=20,maxResults=50,key=os.environ['YT_KEY']))
-  items=get('https://www.googleapis.com/youtube/v3/videos?'+query)['items']
-  if not items:raise ValueError('empty chart')
+  try:items=get('https://www.googleapis.com/youtube/v3/videos?'+query)['items']
+  except Exception:items=[];out['errors'].append('gaming')
+  # Additional charts are optional. Keep gaming results even if one source fails.
+  for category in [None,27,17,25,28]:
+   try:
+    params=dict(part='snippet,statistics,contentDetails',chart='mostPopular',regionCode='ID',maxResults=20,key=os.environ['YT_KEY'])
+    if category:params['videoCategoryId']=category
+    items.extend(get('https://www.googleapis.com/youtube/v3/videos?'+urllib.parse.urlencode(params))['items'])
+   except Exception:out['errors'].append('chart-'+str(category))
+  try:
+   params=dict(part='snippet',type='video',regionCode='ID',relevanceLanguage='id',q='podcast Indonesia',order='viewCount',maxResults=30,key=os.environ['YT_KEY'])
+   params['publishedAfter']=(clock-datetime.timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ')
+   results=get('https://www.googleapis.com/youtube/v3/search?'+urllib.parse.urlencode(params))['items']
+   ids=','.join(r['id']['videoId'] for r in results)
+   if ids:
+    params=dict(part='snippet,statistics,contentDetails',id=ids,key=os.environ['YT_KEY'])
+    items.extend(get('https://www.googleapis.com/youtube/v3/videos?'+urllib.parse.urlencode(params))['items'])
+  except Exception:out['errors'].append('podcast')
+  items=list({x['id']:x for x in items}.values())
+  if not items:raise ValueError('empty charts')
+
   previous={x[0]:x for x in old.get('videos',[])}
   fresh=[]
   for x in items:
@@ -32,7 +51,7 @@ def update(old,clock):
     history.append([stamp,int(views)])
    pic=s.get('thumbnails',{})
    thumb=next((pic[k]['url'] for k in ('medium','high','default') if k in pic),'')
-   fresh.append([key,s['title'],views,s.get('channelTitle',''),stats.get('likeCount'),duration(x.get('contentDetails',{}).get('duration','')),s.get('publishedAt',''),thumb,history[-12:],s.get('liveBroadcastContent','none')])
+   fresh.append([key,s['title'],views,s.get('channelTitle',''),stats.get('likeCount'),duration(x.get('contentDetails',{}).get('duration','')),s.get('publishedAt',''),thumb,history[-12:],s.get('liveBroadcastContent','none'),0,s.get('categoryId','')])
   out['videos']=fresh;out['videoAt']=stamp
  except Exception:
   out['videos']=old.get('videos',[]);out['errors'].append('youtube')

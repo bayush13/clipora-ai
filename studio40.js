@@ -178,6 +178,7 @@ async function run(exp){
 on('play',()=>run(false));on('exp',()=>run(true))
 async function ai(kind){
  const host=sessionStorage.cp25host,key=sessionStorage.cp25token
+ if(savedPass())return toast('OpenAI memerlukan mode sesi tab. Tekan Lupakan lalu hubungkan tanpa Ingat 30 hari.')
  if(!host||!key)return toast('Hubungkan Railway dari Dashboard dahulu.')
  if(!confirm('Kirim teks terkait ke layanan AI melalui Railway? Penggunaan API dapat dikenai biaya.'))return
  locked=true;busy4(true);$('meter').textContent='Memproses…'
@@ -202,7 +203,7 @@ $('voiceid').insertAdjacentHTML('afterbegin',voices.map(v=>'<option>'+v+'</optio
 $('story').querySelector('.hero').remove()
 $('story').querySelector('p').remove()
 $('story').insertAdjacentHTML('afterbegin',`
-<div class="engine"><div class=row><small>✦ &nbsp; V4.3 • OBSIDIAN BLACK</small><span id=link41></span></div>
+<div class="engine"><div class=row><small>✦ &nbsp; V4.3.2 • OBSIDIAN BLACK</small><span id=link41></span></div>
 <h2>Generate All</h2><p>Dari judul ke adegan bersuara.</p>
 <div id=modes><button id=online41>Gemini + FLUX</button><button id=local41>Demo Oyen</button></div>
 <label style="color:#ffe0af;margin:14px 0 4px"><input type=checkbox id=lock42 style="width:auto"> Animasi 2D · Oyen atau tim</label>
@@ -215,15 +216,19 @@ $('title').parentNode.insertAdjacentHTML('afterend',`
 <div id=sample41 hidden><img src=oyen40.jpg width=78><div><small>DEMO LOKAL • 30 DETIK</small><h3>Oyen Takut Mandi</h3>9 adegan · audio bawaan</div></div>`)
 $('ratio').parentNode.parentNode.insertAdjacentHTML('afterend',`
 <label style="margin:12px 0"><input id=auto41 type=checkbox style="width:auto;margin:0 5px 0 0"> Ekspor otomatis setelah semua adegan siap</label><button id=all41>✦ &nbsp; Generate All</button><div id=help41></div>
-<details id=settings41><summary>Mesin AI & pemakaian</summary>
-<p>Untuk paket gratis, gunakan proyek Gemini tanpa penagihan dan Workers Free. Aplikasi tidak dapat mengecek tagihan akun. Railway punya kuota sendiri.</p>
-<label>URL server Railway<input id=base41 type=url placeholder="https://…up.railway.app"></label>
-<label>CLIPORA_KEY untuk sesi ini<input id=token41 type=password autocomplete=off></label>
-<button id=connect41>Periksa koneksi</button><p id=check41></p>
-<label>Batas permintaan per hari di browser ini<input id=limit41 type=number min=1 max=999 value=60></label>
-<p id=usage41></p>
-<label>Tombol ✦ satuan<select id=provider41><option>Gemini + Cloudflare</option><option>OpenAI V4.0 (opsional)</option></select></label>
-<p>Kunci penyedia hanya di Railway. Generate All selalu memakai Gemini/Cloudflare atau demo lokal. Tidak ada peralihan otomatis ke OpenAI.</p></details>`)
+<details id=settings41><summary>Koneksi AI <span id=state431>Belum diatur</span></summary>
+<p id=check41 role=status></p>
+<label>Server Railway<input id=base41 type=url autocapitalize=none spellcheck=false></label>
+<label>Kunci akses Studio<input id=token41 type=password autocomplete=off placeholder="CLIPORA_KEY"></label>
+<label class=remember431><input type=checkbox id=remember431>Ingat 30 hari di perangkat ini</label>
+<p>Hanya untuk HP pribadi. Situs lain di domain GitHub Pages yang sama juga dapat membaca token Studio. Kunci Gemini dan Cloudflare tetap di Railway.</p>
+<div class=row><button id=connect41>Hubungkan</button><button id=forget431>Lupakan</button></div>
+<details><summary>Pemakaian & batas harian</summary>
+<progress id=bar431 max=60 value=0></progress><p id=usage41></p>
+<label>Batas permintaan lokal<input id=limit41 type=number min=1 max=999 value=60></label>
+<p>Percobaan gagal ikut dihitung. Reset 07.00 WIB. Kuota dan biaya asli mengikuti akun penyedia dan Railway.</p></details>
+<details><summary>Penyedia AI</summary><label>Tombol ✦ satuan<select id=provider41><option>Gemini + Cloudflare</option><option>OpenAI V4.0 (opsional)</option></select></label>
+<p>Generate All memakai Gemini dan Cloudflare atau demo lokal. OpenAI membutuhkan sesi kunci utama.</p></details></details>`)
 $('story').insertAdjacentHTML('beforeend','<p>Buat adegan memakai pola lokal. Tombol ✦ satuan mengikuti mesin AI pilihanmu.</p><div class=row>'+btn('watch','▶ Film Oyen 3D')+btn('remix','Pakai naskah')+'</div>')
 $('editor').insertAdjacentHTML('beforebegin','<div id=q41 hidden><div class=row><b id=stage41></b><small id=score41></small></div><progress id=bar41 max=1></progress><div id=steps41></div><p id=msg41></p><div class=row><button id=pause41>Jeda</button><button id=resume41>Lanjutkan</button><button id=dismiss41>Tutup</button></div></div>')
 $('editor').insertAdjacentHTML('beforebegin','<div id=left41></div>')
@@ -335,8 +340,50 @@ window.studio43=cmd=>{
  select(index);return 'Diterapkan ke proyek. Audio lama tetap tersimpan.'
 }
 
+$('api432').append($('settings41'))
+function openApi432(){
+ $('settings41').open=true
+ if(!$('api432').open)$('api432').showModal()
+}
+$('gear432').onclick=openApi432
+$('link41').setAttribute('role','button')
+$('link41').tabIndex=0
+$('link41').style.cursor='pointer'
+$('link41').onclick=openApi432
+$('link41').onkeydown=e=>{if(e.key==='Enter')openApi432()}
+if(location.hash==='#api')openApi432()
 let offline=false,halt=false,processing=false
-$('base41').value=sessionStorage.cp25host||localStorage.cp25host||''
+const passName='clipora.studio.pass1'
+function savedPass(){
+ try{
+  const a=JSON.parse(localStorage.getItem(passName))
+  if(a&&a.expires*1000>Date.now()&&new URL(a.host).origin===a.host&&a.host.startsWith('https://')&&a.token.startsWith('studio1.'))return a
+  if(a)localStorage.removeItem(passName)
+ }catch{}
+}
+function credentials(){
+ return savedPass()||{host:sessionStorage.cp25host,token:sessionStorage.cp25token}
+}
+function status431(){
+ const a=credentials(),saved=!!a.expires
+ $('state431').textContent=saved?'Tersimpan':a.token?'Sesi aktif':'Belum diatur'
+ $('remember431').checked=saved
+ $('connect41').textContent=a.token?'Periksa koneksi':'Hubungkan'
+ $('token41').placeholder=a.token?'Kosongkan untuk pakai sesi':'CLIPORA_KEY'
+ $('check41').textContent=saved?'Token berlaku hingga '+new Date(a.expires*1000).toLocaleDateString('id-ID')+'.':a.token?'Sesi tab tersedia.':'Gunakan CLIPORA_KEY dari Railway.'
+ $('link41').textContent=offline?'● Lokal':a.token?'● Sesi tersedia':'○ Belum terhubung'
+}
+function clear431(){
+ localStorage.removeItem(passName)
+ sessionStorage.removeItem('cp25token')
+ $('token41').value=''
+ status431()
+}
+$('base41').value=credentials().host||localStorage.cp25host||'https://clipora-cloud-production.up.railway.app'
+status431()
+window.addEventListener('storage',e=>{if(e.key===passName){$('base41').value=credentials().host||$('base41').value;status431()}})
+on('forget431',()=>{clear431();$('check41').textContent='Koneksi dilupakan di browser ini.'})
+$('base41').oninput=()=>{$('token41').value='';$('check41').textContent='Periksa alamat server sebelum memasukkan kunci.'}
 $('limit41').value=localStorage.cap41||60
 $('limit41').onchange=()=>{localStorage.cap41=$('limit41').value=Math.round(clamp($('limit41').value,1,999));usage()}
 const dayKey=()=>'clipora41-usage-'+new Date().toISOString().slice(0,10)
@@ -350,8 +397,9 @@ function usage(k){
   return
  }
  const n=u.text+u.image+u.audio,cap=+localStorage.cap41||60
- if(k){if(n>=cap)throw Error('Batas lokal tercapai. Lanjutkan setelah pukul 07.00 WIB atau atur batas di Mesin AI.');u[k]++;localStorage.setItem(key,JSON.stringify(u))}
- $('usage41').textContent='Permintaan hari ini • teks '+u.text+' · gambar '+u.image+' · suara '+u.audio+' / batas gabungan '+cap+'. Termasuk percobaan gagal. Reset 07.00 WIB. Bukan saldo resmi.'
+ if(k){if(n>=cap)throw Error('Batas lokal tercapai. Lanjutkan setelah pukul 07.00 WIB atau atur batas di Koneksi AI.');u[k]++;localStorage.setItem(key,JSON.stringify(u))}
+ $('bar431').max=cap;$('bar431').value=n+(k?1:0)
+ $('usage41').textContent=(n+(k?1:0))+' / '+cap+' hari ini · Teks '+u.text+' · Gambar '+u.image+' · Suara '+u.audio
 }
 usage()
 function mode41(v){
@@ -360,7 +408,7 @@ function mode41(v){
  $('online41').classList.toggle('on',!v);$('local41').classList.toggle('on',v)
  $('sample41').hidden=!v;$('pick41').hidden=v
  for(let el of [$('title').parentNode,$('style').parentNode.parentNode,$('ratio').parentNode.parentNode])el.hidden=v
- $('link41').textContent=v?'● Lokal':sessionStorage.cp25token?'● Sesi tersedia':'○ Belum terhubung'
+ $('link41').textContent=v?'● Lokal':credentials().token?'● Sesi tersedia':'○ Belum terhubung'
  $('help41').textContent=v?'Tanpa API. Menggunakan dialog dan audio contoh Oyen, bukan hasil AI baru.':'Judul saja sudah cukup. Isi naskah di bawah untuk memakai kalimat sendiri. Akun berbayar dapat dikenai biaya.'
  $('all41').textContent=v?'▶  Generate All · Demo':'✦  Generate All'
 }
@@ -383,28 +431,50 @@ function background42(c){
  return p.oyen42?'Empty scenic background only, '+p.style+'. No characters, animals, people, lettering, signs or watermark. Clear foreground. Setting inspired by: '+c.prompt:background42(c)
 }
 on('online41',()=>mode41(false));on('local41',()=>mode41(true))
-async function api41(body,host=sessionStorage.cp25host,key=sessionStorage.cp25token){
- if(!host||!key){$('settings41').open=true;throw Error('Hubungkan Railway V4.1 di Mesin AI terlebih dahulu.')}
+async function api41(body,host=credentials().host,key=credentials().token){
+ if(!host||!key){openApi432();throw Error('Hubungkan Railway V4.1 di Koneksi AI terlebih dahulu.')}
  if(body)usage(body.kind==='tts'?'audio':['picture','face'].includes(body.kind)?'image':'text')
  let r=await fetch(host+'/api/studio41',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(145000),redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'})
+ if(r.status===401){
+  if(key===credentials().token)clear431()
+  openApi432()
+  throw Error('Kunci ditolak atau sesi berakhir. Hubungkan ulang.')
+ }
  if(!r.ok){let d=await r.json().catch(()=>({}));throw Error(r.status===404?'Unggah server.py V4.1 ke Railway.':d.detail||'Server gagal '+r.status)}
  return r.json()
 }
 on('connect41',async()=>{
- let host=new URL($('base41').value.trim()).origin
- if(!host.startsWith('https://')&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(host))throw Error('Gunakan alamat HTTPS.')
- let key=$('token41').value.trim()||(host===sessionStorage.cp25host?sessionStorage.cp25token:'')
- if(!key)throw Error('Isi CLIPORA_KEY.')
- $('check41').textContent='Memeriksa…'
- try{let q=await api41(null,host,key)
- $('check41').textContent='Variabel Gemini '+(q.gemini?'✓':'belum ada')+' · Cloudflare '+(q.cloudflare?'✓':'belum ada')+'. Akses model diuji saat generate.'
- sessionStorage.cp25host=host;sessionStorage.cp25token=key;$('token41').value='';mode41(false)}
- catch(e){$('check41').textContent=e.message}
+ const controls=['connect41','forget431','remember431','base41','token41'].map($)
+ controls.forEach(el=>el.disabled=true)
+ try{
+  const url=new URL($('base41').value.trim()),host=url.origin
+  if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error('Gunakan URL HTTPS tanpa path.')
+  const remember=$('remember431').checked,a=credentials()
+  const key=$('token41').value.trim()||(host===a.host?a.token:'')
+  if(!key)throw Error('Masukkan CLIPORA_KEY untuk server ini.')
+  if(key.startsWith('studio1.')&&!remember)throw Error('Tekan Lupakan untuk menghapus token, lalu hubungkan ulang.')
+  $('check41').textContent='Memeriksa Railway…'
+  const q=await api41(null,host,key)
+  if(typeof q.gemini!=='boolean'||typeof q.cloudflare!=='boolean')throw Error('Respons Studio tidak sesuai.')
+  if(remember&&!key.startsWith('studio1.')){
+   const r=await fetch(host+'/api/studio-session',{method:'POST',headers:{Authorization:'Bearer '+key},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)})
+   if(!r.ok)throw Error('Gagal menyimpan sesi. Perbarui server.py atau matikan Ingat 30 hari.')
+   const pass=await r.json()
+   if(!pass.token?.startsWith('studio1.')||!(pass.expires*1000>Date.now()))throw Error('Token tidak valid.')
+   localStorage.setItem(passName,JSON.stringify({host,token:pass.token,expires:pass.expires}))
+  }else if(!remember){
+   localStorage.removeItem(passName)
+   sessionStorage.cp25host=host;sessionStorage.cp25token=key
+  }
+  $('token41').value='';$('base41').value=host;mode41(false);status431()
+  $('check41').textContent+=' Railway terhubung. Variabel Gemini '+(q.gemini?'✓':'belum ada')+' · Cloudflare '+(q.cloudflare?'✓':'belum ada')+'. Model diuji saat generate.'
+ }catch(e){$('check41').textContent=e.message}
+ finally{controls.forEach(el=>el.disabled=false)}
 })
 function brief(){return [p.title,p.series,'episode '+p.episode,p.lang,p.mood,p.style,p.format,p.person,p.traits,p.ratio,p.oyen42?Cast43.actors(p).map(a=>a.name+' ('+a.type+')').join(', '):''].join(' / ')}
 async function single41(kind){
  if($('provider41').selectedIndex)return ai(kind)
- if(!sessionStorage.cp25token){tabs(0);$('settings41').open=true;return toast('Hubungkan Railway di Mesin AI.')}
+ if(!credentials().token){return openApi432()}
  if(!confirm('Kirim teks ke '+(['picture','face'].includes(kind)?'Cloudflare':'Gemini')+' via Railway? Cek paket dan kuota akun.'))return
  locked=true;busy4(true);$('meter').textContent='Memproses…'
  try{
@@ -493,7 +563,7 @@ $('resume41').onclick=()=>{if(!job&&!record&&!locked&&p.queue41&&p.queue41.ready
 $('dismiss41').onclick=()=>{$('q41').hidden=true}
 on('all41',async()=>{
  const demo=offline
- if(!demo&&!sessionStorage.cp25token){$('settings41').open=true;$('settings41').scrollIntoView();return toast('Hubungkan Railway V4.1 dahulu.')}
+ if(!demo&&!credentials().token){return openApi432()}
  if(!demo&&!p.title.trim())return toast('Isi judul.')
  let lines=demo?bath:p.script.split('\n').map(l=>l.trim()).filter(Boolean)
  const n=lines.length||+$('count41').value||Math.min(30,Math.ceil(p.duration/6)),part=$('parts41').value
