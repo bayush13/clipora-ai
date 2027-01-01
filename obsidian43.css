@@ -1,0 +1,40 @@
+@property --spin43{syntax:"<angle>";inherits:true;initial-value:0deg}
+@keyframes aurora43{to{--spin43:360deg}}
+body{background:radial-gradient(ellipse at 85% 0,#06405966,transparent 42%),radial-gradient(ellipse at 20% 6%,#42137570,transparent 42%),#06070e;background-attachment:fixed}
+header{background:#0b0b17e8!important;box-shadow:0 1px 0 #694fa5,0 6px 23px #6527e322}
+aside{background:linear-gradient(166deg,#15112c,#080914 60%,#11142b)}
+.welcome43,#ask43{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.welcome43{margin:4px 0 22px}.welcome43 h1{font-size:clamp(24px,3vw,34px);margin:0;letter-spacing:-1px}
+.hero43{background:linear-gradient(90deg,#11092ce8,transparent 79%),url(aurora43.jpg) 67% 42% / cover;padding:36px;border-radius:23px;box-shadow:0 0 28px #7946ea45}
+.hero43 h1{font-size:clamp(28px,4vw,48px);line-height:1.02;margin:18px 0 22px;letter-spacing:-1px;color:white}
+.hero43 small,#assistant43 small{color:#aafcff;font-weight:bold;letter-spacing:1px}
+.hero43 button,#ask43 button,.engine #free42,#all41,#exp{background:linear-gradient(108deg,#9a34e9,#564aff 65%,#2160eb);box-shadow:0 4px 23px #8454fe4d;border:1px solid #b2a2ff77;color:white}
+#tools43{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:16px 0 26px}
+#tools43 button{display:flex;align-items:center;gap:11px;padding:14px;background:linear-gradient(110deg,#211a38,#101221);border-radius:15px;text-align:left}
+#tools43 svg{padding:8px;border-radius:12px;background:linear-gradient(130deg,#9757ff,#4819b4);width:38px;height:38px}
+#tools43 button:nth-child(2) svg{background:linear-gradient(130deg,#fd62cb,#972789)}
+#tools43 button:nth-child(3) svg{background:linear-gradient(130deg,#04dbce,#254abe)}
+#tools43 button:nth-child(4) svg{background:linear-gradient(130deg,#ffa645,#c22568)}
+.neon43,#tools43 button,.engine,#assistant43,#creator43,#orb43{position:relative}
+.neon43:after,#tools43 button:after,.engine:after,#assistant43:after,#orb43:after,#creator43:after{content:'';position:absolute;inset:-2px;border-radius:inherit;background:conic-gradient(from var(--spin43),#32fffa,#475bff,#ed45fd,#ff7465,#ffd175,#20ffe0,#7257ff,#fa54f1,#32fffa);padding:2px;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:aurora43 6s linear infinite}
+#tools43 button:after,#creator43:after{padding:1px;opacity:.86}
+#orb43{position:fixed;bottom:28px;right:22px;width:50px;height:50px;border-radius:50%;font-size:25px;padding:0;background:radial-gradient(circle at 32% 20%,#65dfff,#762bee 53%,#130d3b);color:#fff;box-shadow:0 0 23px #8044ff99;z-index:40;display:grid;place-items:center;touch-action:manipulation}
+#assistant43{position:fixed;inset:0;margin:auto;background:linear-gradient(145deg,#242038,#0c0d18);color:#fff;width:min(430px,94vw);max-height:85dvh;padding:24px;overflow:auto;border-radius:22px;border:0}
+#assistant43:after{inset:0}#assistant43::backdrop{background:#000b}#assistant43 p{color:#c2c1da;font-size:14px;line-height:1.5}
+#close43{float:right}#assistant43 button,#creator43 button{padding:10px 12px;font-size:13px;min-height:40px}
+#examples43,#library43,#team43{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#team43 button{background:#402978}#creator43{padding:14px;background:#17192d;border-radius:14px;margin:18px 0}
+#library43{max-height:180px;overflow:auto}#assistant43 summary{cursor:pointer}
+#reply43{font-size:14px;color:#80f4e3;margin:12px 0}#ask43 input{flex:1;min-width:0;font-size:16px}
+body.still43 *:before,body.still43 *:after,body[data-light="4"] *:after,body[data-light="1"] *:after{animation:none!important}
+@media(prefers-reduced-motion:reduce){*:after{animation:none!important}}
+@media(max-width:900px){#tools43{grid-template-columns:repeat(2,1fr);gap:12px}#tools43 button{font-size:13px;padding:10px;gap:8px}.hero43{padding:22px 16px}.hero43 small{font-size:10px}.hero43 button,.welcome43 button{font-size:13px;padding:11px}.welcome43 h1{font-size:22px}#orb43{right:12px;bottom:calc(83px + env(safe-area-inset-bottom));height:43px;width:43px}body:has(#editor) #orb43{bottom:12px}main{padding-bottom:120px}}
+
+#library43 button,#team43 button{display:flex;flex-direction:column;align-items:center;max-width:100%;overflow-wrap:anywhere;flex:1;min-width:84px;padding:6px 3px;font-size:12px}
+#creator43 canvas{width:72px;height:78px}
+#assistant43 #close43{width:42px;min-height:42px}
+#assistant43 #text43{padding:12px 9px}
+#assistant43 button{border-radius:12px}
+#assistant43 details{margin-top:14px}
+#assistant43 #examples43 button{font-weight:500}
+@media(max-width:400px){.welcome43 button{padding:10px 6px;font-size:12px}.welcome43 h1{font-size:19px}#tools43 button{padding:8px;font-size:12px}#tools43 svg{width:30px;height:30px;padding:6px}}
