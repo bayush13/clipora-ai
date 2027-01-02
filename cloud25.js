@@ -18,7 +18,154 @@ function idFor(s){
  }catch{return ''}
 }
 function msg(s){$('notice25').textContent=s}
+// Gaming split is opt-in. A fixed camera crop is useful for a stream overlay,
+// even when the player leaves the frame. Browser preview uses local files only.
+const frame44=document.createElement('div')
+const ranges44=[['camWidth','Lebar kamera',10,65,25],['gameZoom','Zoom game',100,180,100],['camX','Kamera ↔',0,100,0],['camY','Kamera ↕',0,100,100],['gameX','Game ↔',0,100,50],['gameY','Game ↕',0,100,50]]
+frame44.id='frame44'
+frame44.innerHTML=`
+<style>
+@media(min-width:761px){
+ #cloud25 #output25{align-self:start;position:sticky;top:74px;max-height:calc(94dvh - 74px);overflow:auto}
+}
+#cloud25 #frame44{padding:12px 14px;margin:12px 0;border:1px solid #514278;border-radius:15px;background:linear-gradient(120deg,#201933,#151725)}
+#cloud25 #frame44 label{margin:2px 0;color:#e1ddf2}
+#cloud25 #frame44 input[type=range]{padding:0;display:block;height:24px;accent-color:#b397ff;background:none;border:0;margin:0;cursor:pointer}
+#cloud25 #frame44 input[type=checkbox]{width:auto;accent-color:#9063ff}
+#cloud25 #frame44 canvas{display:block;width:100%;height:auto;border-radius:9px;min-width:0;background:#0e0c1a}
+#cloud25 #frame44 #source44{cursor:crosshair}
+#cloud25 #frame44 p{font-size:12px;margin:5px 0 8px}
+#cloud25 #frame44 output{color:#8ff1db;float:right;font-size:12px}
+#cloud25 #frame44 .views44{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:7px}
+#cloud25 #frame44 #overlap44{color:#ffce97}
+#cloud25 #frame44 small{font-size:11px;font-weight:600;display:block;padding:4px 0;color:#bca6ff}
+#cloud25 #frame44 .opts25{gap:3px 14px}
+</style>
+<label><input type="checkbox" id="split44"> <b>Kamera + game</b> · 9:16</label>
+<div id="controls44" hidden>
+<p>Kamera 30% di atas, game di bawah. Potongan tetap untuk semua klip. Sisi game dapat terpotong.</p>
+<label><input type="checkbox" id="center44"> Klip lama dengan latar buram</label>
+<p id="centerHint44" hidden>Hanya gunakan jika video 16:9 ada di tengah layar vertikal.</p>
+<div class="views44">
+<div><small id="previewLabel44">Sumber</small>
+<canvas id="source44" width="576" height="324" aria-label="Area kamera ungu dan game hijau"></canvas>
+<label id="seekLabel44" hidden>Waktu <output id="seconds44"></output><input type="range" id="camSeek44" min="0" max="1" step=".1" value="0"></label>
+</div>
+<div><small>Hasil 9:16</small><canvas id="result44" width="270" height="480" aria-label="Tata letak hasil"></canvas></div>
+</div>
+<p id="previewHint44"></p>
+<p id="overlap44" hidden>Area kamera dan game bertumpuk. Geser atau perbesar game jika wajah muncul dua kali.</p>
+<p>Ketuk gambar sumber untuk memusatkan kamera. Gunakan penggeser untuk penyesuaian.</p>
+<label>Posisi kamera
+<select id="corner44"><option value="0,100">Kiri bawah</option><option value="100,100">Kanan bawah</option><option value="0,0">Kiri atas</option><option value="100,0">Kanan atas</option><option value="custom" disabled>Manual</option></select>
+</label>
+<div class="opts25">${ranges44.map(([id,label,min,max,value])=>`<label>${label}<output id="${id}Out44"></output><input type="range" min="${min}" max="${max}" value="${value}" id="${id}44"></label>`).join('')}</div>
+</div>`
+$('ratio25').closest('label').after(frame44)
+const video44=document.createElement('video')
+video44.muted=true
+video44.playsInline=true
+video44.preload='auto'
+let splitServer44=false,loaded44,blob44='',sourceRect44=null
+const opts44=()=>Object.fromEntries([['center',$('center44').checked],...ranges44.map(([id])=>[id,+$(id+'44').value])])
+const active44=()=>!frame44.hidden&&$('split44').checked
+
+function unload44(){
+ if(!loaded44)return
+ loaded44=null
+ video44.removeAttribute('src'); video44.load()
+ if(blob44)URL.revokeObjectURL(blob44)
+ blob44=''
+}
+function refresh44(){
+ frame44.hidden=$('ratio25').value!=='9:16'||$('cloudGenre3').value!=='gaming'
+ $('controls44').hidden=!active44()
+ const next=active44()&&studio.open&&(source==='demo'?'demo.mp4':source==='file'&&file.files[0])
+ if(next!==loaded44){
+  unload44()
+  $('seekLabel44').hidden=true
+  if(next){
+   loaded44=next
+   video44.src=typeof next==='string'?next:(blob44=URL.createObjectURL(next))
+  }
+ }
+ if(active44())draw44()
+}
+video44.onloadedmetadata=()=>{
+ if(!loaded44)return
+ const duration=video44.duration
+ if(Number.isFinite(duration)&&duration>0){
+  $('camSeek44').max=Math.max(0,duration-.1)
+  $('camSeek44').value=Math.min(1,duration/2)
+  $('seekLabel44').hidden=false
+  video44.currentTime=+$('camSeek44').value
+ }
+ draw44()
+}
+video44.onloadeddata=video44.onseeked=video44.onerror=draw44
+
+// Same percentage anchors and even pixel boundaries as cutter.gaming_filter.
+function draw44(){
+ if(!active44())return
+ const o=opts44(),v=video44,ready=!!loaded44&&!v.error&&v.readyState>=2
+ const even=n=>2*Math.floor(n/2)
+ const W=ready?even(v.videoWidth):1280,H=ready?even(v.videoHeight):720
+ const w=o.center?even(Math.min(W,H*16/9)):W,h=o.center?even(Math.min(H,W*9/16)):H
+ if(w<4||h<4)return
+ const x0=even((W-w)/2),y0=even((H-h)/2)
+ const src=$('source44'),dst=$('result44')
+ src.width=Math.max(2,Math.round(Math.min(576,420*w/h)))
+ src.height=Math.max(2,Math.round(Math.min(420,576*h/w)))
+ const a=src.getContext('2d'),b=dst.getContext('2d')
+ const sx=src.width/w,sy=src.height/h
+ if(ready)a.drawImage(v,x0,y0,w,h,0,0,src.width,src.height)
+ else {a.fillStyle='#0e0c1a';a.fillRect(0,0,src.width,src.height)}
+ function region(ratio,pct,X,Y,top,height,color,label,zoom=100){
+  const rw=even(Math.min(w*pct/100,h*ratio)*100/zoom),rh=even(rw/ratio)
+  const x=even((w-rw)*X/100),y=even((h-rh)*Y/100)
+  a.strokeStyle=color;a.lineWidth=5
+  a.strokeRect(x*sx,y*sy,rw*sx,rh*sy)
+  if(ready&&rw&&rh)b.drawImage(v,x+x0,y+y0,rw,rh,0,top,270,height)
+  else{
+   a.fillStyle=b.fillStyle=color+'35';a.fillRect(x*sx,y*sy,rw*sx,rh*sy);b.fillRect(0,top,270,height)
+   b.fillStyle=a.fillStyle=color;b.font='bold 25px Arial';a.font='bold 24px Arial';a.textAlign=b.textAlign='center'
+   b.fillText(label,135,top+height/2+8);a.fillText(label,(x+rw/2)*sx,(y+rh/2)*sy+8,rw*sx)
+  }
+  return {rw,rh,w,h,x,y}
+ }
+ b.clearRect(0,0,270,480)
+ const game=region(270/336,100,o.gameX,o.gameY,144,336,'#75f1d1','Game',o.gameZoom)
+ sourceRect44=region(270/144,o.camWidth,o.camX,o.camY,0,144,'#bf92ff','Kamera')
+ const cam=sourceRect44
+ $('overlap44').hidden=game.x+game.rw<=cam.x||game.y+game.rh<=cam.y||cam.x+cam.rw<=game.x||cam.y+cam.rh<=game.y
+ $('gameX44').disabled=game.rw===w
+ $('gameY44').disabled=h-game.rh<4
+ $('centerHint44').hidden=!o.center
+ $('seconds44').textContent=(+$('camSeek44').value).toFixed(1)+' dtk'
+ $('previewLabel44').textContent=ready?'Sumber':'Skema 16:9'
+ $('previewHint44').textContent=ready?'Ungu = kamera · Hijau = game'+(!o.center&&H>W?' · Jika ada latar buram, centang opsi klip lama.':''):loaded44?(v.error?'Pratinjau gagal. Coba MP4 H.264.':'Memuat pratinjau…'):'Skema posisi saja. Pilih File video untuk melihat cuplikan asli.'
+ for(const [id] of ranges44)$(id+'Out44').textContent=$(id+'44').disabled?'Pas':o[id]+'%'
+}
+$('source44').onclick=e=>{
+ if(busy||!sourceRect44)return
+ const {w,h,rw,rh}=sourceRect44,box=e.currentTarget.getBoundingClientRect()
+ const anchor=(size,crop,t)=>Math.round(100*(t*size-crop/2)/Math.max(1,size-crop))
+ $('camX44').value=anchor(w,rw,(e.clientX-box.left)/box.width)
+ $('camY44').value=anchor(h,rh,(e.clientY-box.top)/box.height)
+ $('corner44').value='custom'
+ draw44()
+}
+frame44.oninput=e=>{
+ const id=e.target.id
+ if(id==='corner44')[$('camX44').value,$('camY44').value]=e.target.value.split(',')
+ if(['camX44','camY44'].includes(id))$('corner44').value='custom'
+ if(id==='camSeek44'&&loaded44)video44.currentTime=+e.target.value
+ if(id==='split44')refresh44()
+ else draw44()
+}
+
 function selection(){
+ refresh44()
  const size=+$('size25').value, fps=+$('fps25').value
  $('warn25').textContent=(size>=1440?'Eksperimental • Untuk Railway Free, coba 1 klip 5 detik. Ekspor bisa gagal jika RAM habis.':size===0?'Otomatis memilih 480p atau 720p sesuai sumber.':size===1080?'Full HD bisa memerlukan lebih banyak RAM.':'')+(fps===60?' 60 fps jika sumber mendukung, selain itu 30 fps.':'')
  $('warn25').hidden=!$('warn25').textContent
@@ -148,6 +295,7 @@ async function join(){
  }else if(!token.startsWith('clip1.')){
   localStorage.removeItem(passKey);sessionStorage.cp25host=host;sessionStorage.cp25token=token
  }
+ splitServer44=d.gamingSplit===true
  compatible=true;online(true);localStorage.cp25host=host
  keyInput.value='';err.textContent='';connect.close();msg('')
  if(job)poll()
@@ -239,6 +387,10 @@ $('go25').onclick=async()=>{
  if(source==='file'&&(!file.files[0]||file.files[0].size>400*1024*1024))return msg('Pilih file video hingga 400 MB.')
  if(last&&!confirm('Daftar hasil akan diganti. Sudah mengunduh hasil sebelumnya?'))return
  const d={key:id,genre:cloudGenre3.value,mode,scan,allowed:$('allow25').checked}
+ if(active44()){
+  if(!splitServer44)return msg('Pembaruan Railway diperlukan untuk Kamera + game. Unggah server.py dan cutter.py terbaru, lalu hubungkan lagi.')
+  d.gamingSplit=opts44()
+ }
  if(!remote.hidden){
   if(!compatible)return msg('Perbarui server.py ke 2.6.1 di Railway lalu hubungkan ulang.')
   try{
@@ -263,11 +415,12 @@ $('go25').onclick=async()=>{
 window.open25=(s='',configure=false)=>{
  if(s&&!busy){choose(s==='DEMO'?'demo':'yt');if(s!=='DEMO'){src.value=s;src.oninput()}}
  if(!studio.open)studio.showModal()
+ refresh44()
  studio.scrollTop=0
  if(configure){openPanel();return}
  if(!linked&&!token)openPanel()
  if(!linked&&token)join()
 }
-studio.onclose=()=>player.pause()
+studio.onclose=()=>{player.pause();unload44()}
 selection()
 })()

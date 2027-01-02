@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090811">
+<title>Subtitle AI · CLIPORA</title>
+<link rel="icon" href="app192.png">
+<script src="icons.js"></script>
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f7f6ff;font:15px/1.55 Inter,Arial,sans-serif;background:radial-gradient(ellipse at 16% 0,#241642,transparent 48%),#090911;color-scheme:dark}
+main,header div{max-width:1150px;padding:20px 4%;margin:auto}
+header{background:#0e0c19cc;border-bottom:1px solid #2a263d}
+header div,.row,a,button,.btn{display:flex;gap:10px;align-items:center}
+header div,.row{justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,37px);letter-spacing:-.045em;margin:9px 0 0}
+h2{font-size:18px;margin:0;letter-spacing:-.025em}
+p{margin:4px 0 18px;color:#c3bdd7}
+small{font-size:13px;color:#bcb8d1}
+a{color:#c2b0ff;text-decoration:none;font-weight:600}
+svg{width:18px;height:18px;flex-shrink:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+article,section{border-radius:20px;border:1px solid #302d43;background:#151421;padding:20px;min-width:0}
+button,.btn,input,select,textarea{background:#222135;color:white;border:1px solid #3c3851;border-radius:11px;padding:10px 13px;font:inherit;min-width:0;min-height:44px}
+button,.btn{font-weight:600;font-size:14px;cursor:pointer;justify-content:center}
+button:hover,.btn:hover{background-color:#332e53}
+button:disabled,input:disabled,fieldset:disabled .btn{opacity:.5;cursor:default}
+.primary{background:linear-gradient(110deg,#923dea,#5346db 80%);border-color:#9373f8}
+.frame{padding:1px;margin:16px 0 10px;border-radius:15px;background:linear-gradient(110deg,#845bff,#fb67b4,#6ce8ff,#7961fd,#fc63c1);background-size:250%;animation:shine 7s linear alternate infinite}
+@keyframes shine{to{background-position:100%}}
+@media(prefers-reduced-motion:reduce){.frame{animation:none}}
+#view{background:#090912;border-radius:14px;min-height:260px;display:grid;place-items:center;text-align:center;overflow:hidden}
+#empty{padding:22px}
+#empty svg{width:44px;height:44px;color:#b390ff;margin-bottom:5px}
+#empty p{font-size:13px;max-width:264px}
+canvas{display:block;width:100%;max-height:51vh;object-fit:contain}
+[hidden]{display:none!important}
+fieldset{padding:0;border:none;min-width:0;margin:0}
+.control{display:flex;align-items:center;gap:9px;margin:10px 0}
+input[type=range]{flex:1;min-width:60px;padding:0;accent-color:#9874ff;cursor:pointer}
+.control small{font-variant-numeric:tabular-nums}
+select{width:100%;font-size:15px}
+label{font-size:13px;color:#cec9e1}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.action>*{flex:1}
+#status{margin:14px 0 0;color:#acecde;font-size:14px;overflow-wrap:anywhere}
+#status.err{color:#ffadc2}
+#list{max-height:52vh;overflow:auto;overscroll-behavior:contain}
+.cue{padding:12px;border:1px solid #353448;border-radius:14px;margin-top:10px;background:#1b1a2a}
+.cue.active{border-color:#a087ff;background:#2a2044}
+.cue .times{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:7px;align-items:end}
+.cue input,textarea{display:block;width:100%;font-size:16px;padding:8px;margin-top:4px}
+#shift{margin-top:12px;gap:6px}
+#shift button{font-size:13px;padding:8px}
+#feedback{margin:10px 0;color:#acecde;font-size:14px;overflow-wrap:anywhere}
+#feedback.err{color:#ffadc2}
+#session{display:inline-flex;font-size:13px;color:#c3bdd7}
+#session svg{width:15px;height:15px}
+textarea{margin-top:10px;resize:vertical}
+#counter{color:#ceb9ff;background:#302447;border-radius:30px;padding:4px 10px;font-size:13px}
+.transcript{margin-top:20px;padding-top:18px;border-top:1px solid #37324b}
+#blank{border:1px dashed #48415c;border-radius:14px;text-align:center;padding:26px 14px;margin-top:13px;font-size:14px}
+#blank svg{width:34px;height:34px;color:#a78ff4;display:block;margin:0 auto 8px}
+#transcribe{width:100%;margin:14px 0 8px}
+#download{margin:12px 0 0}
+.btn:focus-within{outline:2px solid #c8c3ff}
+.btn input{position:absolute;width:1px;height:1px;padding:0;min-height:0;opacity:0}
+@media(max-width:810px){.grid{grid-template-columns:1fr}article,section{padding:15px}header div{padding-block:14px}button,.btn{padding:10px;font-size:13px}#list{max-height:64vh}canvas{max-height:43vh}.cue{padding:8px}.cue .times{gap:4px}input[type=number]{appearance:textfield}#view{min-height:180px}}
+</style>
+<header><div><a href="./index.html"><i data-lucide="arrow-left"></i> CLIPORA AI</a><a href="./studio40.html#api"><i data-lucide="plug"></i> Koneksi Studio</a></div></header>
+<main>
+<h1>Subtitle AI</h1>
+<p>Ubah ucapan jadi teks, periksa waktunya, lalu ekspor klip berteks.</p>
+<div class="grid">
+<article>
+<fieldset id="videoTools">
+<div class="row"><h2>Pratinjau</h2><label class="btn"><i data-lucide="upload"></i> Pilih video<input id="file" type="file" accept="video/*"></label></div>
+<div class="frame"><div id="view">
+<div id="empty"><i data-lucide="file-video"></i><h2>Mulai dari klip kamu</h2><p>Pilih video hingga 2 menit dan 80 MB. MP4 dengan suara AAC disarankan.</p><label class="btn primary">Buka galeri<input id="gallery" type="file" accept="video/*"></label></div>
+<video playsinline hidden id="source" preload="auto"></video><canvas hidden id="canvas"></canvas></div></div>
+<div class="control"><button disabled id="play" aria-label="Putar atau jeda"><i data-lucide="play"></i></button><input disabled aria-label="Posisi video" type="range" min="0" max="0" value="0" step="0.01" id="seek"><small id="clock">0:00 / 0:00</small></div>
+<div class="fields"><label>Gaya teks<select id="style"><option value="light">Putih tebal</option><option value="gold">Kuning tebal</option><option value="bar">Kotak hitam</option></select></label>
+<label>Posisi<select id="position"><option value=".79">Bawah</option><option value=".50">Tengah</option><option value=".2">Atas</option></select></label></div>
+<div class="action"><button id="srt"><i data-lucide="download"></i> Unduh SRT</button><button id="render" class="primary"><i data-lucide="film"></i> Ekspor video</button></div>
+</fieldset>
+<p id="status" role="status">Video tetap di perangkat saat kamu mengedit manual.</p>
+<button id="cancel" hidden>Batalkan ekspor</button><a id="download" hidden>Unduh lagi</a>
+</article>
+<section>
+<fieldset id="editing">
+<div class="row"><h2>Transkripsi Gemini</h2><i data-lucide="audio-lines"></i></div>
+<a href="./studio40.html#api" id="session"></a>
+<button class="primary" id="transcribe"><i data-lucide="sparkles"></i> Buat dari ucapan</button>
+<small>Setelah kamu setujui, hanya audio yang dikirim ke Gemini melalui Railway. Satu permintaan teks dihitung. Kuota atau biaya penyedia berlaku. Periksa ulang kata dan waktunya.</small>
+<div class="transcript">
+<div class="row"><h2>Baris subtitle</h2><span id="counter">0 baris</span></div>
+<div class="action"><button id="add"><i data-lucide="plus"></i> Tambah baris</button><label class="btn"><i data-lucide="file-text"></i> Impor SRT<input type="file" accept=".srt,text/plain" id="import"></label></div>
+<div id="shift" class="row" hidden><small>Geser semua</small><div class="row"><button id="earlier" aria-label="Majukan semua teks 0,1 detik">−0,1 dtk</button><button id="later" aria-label="Mundurkan semua teks 0,1 detik">+0,1 dtk</button></div></div>
+<div id="feedback" hidden></div>
+<div id="list"></div>
+<p id="blank"><i data-lucide="captions"></i>Belum ada subtitle. Kamu juga bisa menulis sendiri atau mengimpor SRT tanpa API.</p>
+<small>Waktu dalam detik. Perubahan hanya ada di tab ini. Unduh SRT sebelum menutup halaman.</small>
+</div></fieldset>
+</section>
+</div>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), v=$('source'), c=$('canvas'), ctx=c.getContext('2d')
+let cues=[], file, duration=0, recording, audio, mediaSource, streamOut, raf
+function report(msg,err=false){
+  $('status').textContent=msg
+  $('status').className=err?'err':''
+  const show=$('editing').contains(document.activeElement) || $('status').getBoundingClientRect().bottom<0
+  $('feedback').hidden=!show
+  $('feedback').textContent=msg
+  $('feedback').className=err?'err':''
+}
+function lock(value){ $('videoTools').disabled=$('editing').disabled=value }
+function time(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function draw(){
+  if(v.readyState<2)return
+  const w=c.width,h=c.height,t=Math.round(v.currentTime*1000)
+  $('seek').value=v.currentTime
+  $('clock').textContent=time(v.currentTime)+' / '+time(v.duration)
+  ctx.drawImage(v,0,0,w,h)
+  const cue=cues.find(q=>q.start<=t && t<q.end)
+  const prev=$('list').querySelector('.active')
+  if(prev!==cue?.node){prev?.classList.remove('active');cue?.node.classList.add('active')}
+  if(!cue?.text)return
+  let size=Math.min(h*.083,w*.069),lines
+  do{
+    ctx.font='italic 900 '+size+'px Inter, sans-serif'
+    lines=['']
+    for(const word of cue.text.toUpperCase().split(/\s+/)){
+      const line=(lines.at(-1)+' '+word).trim()
+      if(lines.at(-1)&&ctx.measureText(line).width>w*.89)lines.push(word)
+      else lines[lines.length-1]=line
+    }
+    if(lines.length<=3)break
+    size*=.88
+  }while(size>8)
+  const style=$('style').value
+  ctx.lineJoin='round';ctx.textAlign='center';ctx.textBaseline='middle'
+  lines.forEach((line,i)=>{
+    const y=h*Number($('position').value)+(i-(lines.length-1)/2)*size*1.15
+    if(style==='bar'){
+      const bw=Math.min(ctx.measureText(line).width,w*.89)+size*.65
+      ctx.fillStyle='#0b0917ed';ctx.fillRect((w-bw)/2,y-size*.61,bw,size*1.22)
+    }else{
+      ctx.strokeStyle='#07060d';ctx.lineWidth=size*.14;ctx.strokeText(line,w/2,y,w*.89)
+    }
+    ctx.fillStyle=style==='gold'?'#ffdf5d':'white';ctx.fillText(line,w/2,y,w*.89)
+  })
+}
+function animate(){draw(); if(!v.paused)raf=requestAnimationFrame(animate)}
+v.onplaying=()=>{cancelAnimationFrame(raf);animate()}
+v.onpause=()=>{cancelAnimationFrame(raf);draw()}
+for(const event of ['play','pause'])v.addEventListener(event,()=>{
+  $('play').innerHTML='<i data-lucide="'+(v.paused?'play':'pause')+'"></i>';lucide.createIcons()
+})
+v.onseeked=draw
+$('seek').oninput=()=>{v.currentTime=+$('seek').value}
+$('style').onchange=$('position').onchange=draw
+$('play').onclick=async()=>{if(v.paused){await audio?.resume();v.play().catch(()=>report('Pemutaran gagal.',true))}else v.pause()}
+function replace(){return !cues.length||confirm('Ganti semua baris subtitle di tab ini? Unduh SRT dahulu bila perlu.')}
+$('file').onchange=$('gallery').onchange=e=>{
+  const f=e.target.files[0];e.target.value=''
+  openFile(f)
+}
+function openFile(f){
+  if(!f)return
+  if(f.size>80*1024*1024)return report('Batas video 80 MB. Pilih klip yang lebih kecil.',true)
+  const retain=!file&&cues.length
+  if(!retain&&!replace())return
+  v.pause();lock(true)
+  v.onerror=()=>{if(recording)return;lock(false);report('Format tidak didukung perangkat. Coba MP4.',true)}
+  v.onloadeddata=()=>{
+    v.onloadeddata=null;lock(false)
+    if(!Number.isFinite(v.duration)||v.duration<=0||v.duration>120.05||!v.videoWidth){
+      report('Pilih video berdurasi hingga 2 menit.',true);return
+    }
+    file=f;duration=Math.round(v.duration*1000)
+    const scale=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight))
+    c.width=Math.max(2,Math.round(v.videoWidth*scale/2)*2)
+    c.height=Math.max(2,Math.round(v.videoHeight*scale/2)*2)
+    $('seek').max=v.duration;$('seek').disabled=$('play').disabled=false
+    $('empty').hidden=true;c.hidden=false;draw();report(file.name+' · '+c.width+' × '+c.height)
+  }
+  file=null;duration=0;if(!retain)cues=[];refresh()
+  $('empty').hidden=true;c.hidden=true;$('seek').disabled=$('play').disabled=true
+  report('Membuka video…')
+  if(v.src)URL.revokeObjectURL(v.src)
+  v.src=URL.createObjectURL(f)
+}
+function refresh(){
+  $('shift').hidden=!cues.length
+  $('list').replaceChildren()
+  $('counter').textContent=cues.length+' baris';$('blank').hidden=!!cues.length
+  cues.forEach(q=>{
+    const row=document.createElement('div');row.className='cue';q.node=row
+    row.innerHTML='<div class="times"><button aria-label="Putar baris"><i data-lucide="play"></i></button><label>Mulai<input type="number" step=".001" min="0"></label><label>Akhir<input type="number" step=".001" min="0"></label><button aria-label="Hapus baris"><i data-lucide="trash-2"></i></button></div><textarea aria-label="Ucapan" rows="2" maxlength="160" placeholder="Ketik ucapan…"></textarea>'
+    const [go,remove]=row.querySelectorAll('button'),line=row.querySelector('textarea')
+    go.onclick=()=>{if(file){v.currentTime=q.start/1000;v.play().catch(()=>report('Gagal memutar.',true))}else report('Pilih video dahulu untuk memutar.',true)}
+    remove.onclick=()=>{cues=cues.filter(x=>x!==q);refresh()}
+    row.querySelectorAll('input').forEach((input,i)=>{
+      const key=i?'end':'start';input.value=q[key]/1000
+      input.oninput=()=>{q[key]=Math.round(input.valueAsNumber*1000);draw()}
+    })
+    line.value=q.text;line.oninput=()=>{q.text=line.value.trim();draw()}
+    $('list').append(row)
+  })
+  lucide.createIcons();draw()
+}
+function checked(rows){
+  let last=0
+  const ordered=rows.slice().sort((a,b)=>a.start-b.start)
+  if(!ordered.length||ordered.length>500)throw Error('Diperlukan 1 hingga 500 baris subtitle.')
+  for(const q of ordered){
+    if(!Number.isSafeInteger(q.start)||!Number.isSafeInteger(q.end)||q.start<last||q.end<=q.start||q.end>(duration||359999999)||!q.text.trim()||q.text.length>160)
+      throw Error('Cek baris '+(rows.indexOf(q)+1)+'. Isi teks 1–160 karakter dan waktu berurutan tanpa tumpang tindih, sesuai durasi video.')
+    last=q.end
+  }
+  return ordered
+}
+$('add').onclick=()=>{
+  if(cues.length>=500)return report('Maksimal 500 baris.',true)
+  let start=file?Math.round(v.currentTime*1000):0
+  v.pause()
+  const sorted=cues.slice().sort((a,b)=>a.start-b.start)
+  for(const q of sorted)if(q.start<=start&&q.end>start)start=q.end
+  const end=Math.min(duration||Infinity,start+2000,sorted.find(q=>q.start>start)?.start??Infinity)
+  if(end<=start)return report('Geser ke waktu yang kosong dulu.',true)
+  const q={start,end,text:''};cues.push(q);cues.sort((a,b)=>a.start-b.start);refresh()
+  q.node.querySelector('textarea').focus()
+}
+function shift(amount){
+  try{
+    const moved=cues.map(q=>({...q,start:q.start+amount,end:q.end+amount}))
+    cues=checked(moved);refresh();report('Waktu semua baris digeser '+(amount<0?'lebih awal.':'lebih lambat.'))
+  }catch(e){report('Geser gagal. Pastikan semua waktu tetap di dalam durasi video.',true)}
+}
+$('earlier').onclick=()=>shift(-100)
+$('later').onclick=()=>shift(100)
+function parseStamp(stamp){
+  const m=stamp.match(/^(\d\d):(\d\d):(\d\d)[,.](\d\d\d)$/)
+  if(!m||+m[2]>59||+m[3]>59)throw Error('Waktu SRT tidak valid.')
+  return +m[1]*3600000 + +m[2]*60000 + +m[3]*1000 + +m[4]
+}
+$('import').onchange=async e=>{
+  const f=e.target.files[0];e.target.value=''
+  if(!f||!replace())return
+  try{
+    if(f.size>400000)throw Error('Batas SRT 400 KB.')
+    const rows=(await f.text()).trim().replace(/\r/g,'').split(/\n\s*\n/).map(block=>{
+      const [id,range,...text]=block.split('\n')
+      if(!/^\d+$/.test(id)||!range?.includes('-->'))throw Error('Format SRT tidak dikenali.')
+      const [start,end]=range.trim().split(/\s*-->\s*/).map(parseStamp)
+      return {start,end,text:text.join(' ').trim()}
+    })
+    cues=checked(rows);refresh();report('SRT dimuat. Periksa lagi pada pratinjau.')
+  }catch(e){report(e.message,true)}
+}
+function save(blob,name){
+  const a=$('download')
+  if(a.href)URL.revokeObjectURL(a.href)
+  a.href=URL.createObjectURL(blob);a.download=name;a.textContent='Unduh lagi · '+name;a.hidden=false;a.click()
+}
+const stamp=ms=>String(Math.floor(ms/3600000)).padStart(2,'0')+new Date(ms).toISOString().slice(13,23).replace('.',',')
+$('srt').onclick=()=>{
+  try{
+    const txt=checked(cues).map((q,i)=>(i+1)+'\n'+stamp(q.start)+' --> '+stamp(q.end)+'\n'+q.text.replace(/\s+/g,' ')+'\n').join('\n')
+    save(new Blob([txt],{type:'application/x-subrip'}),'Clipora.srt');report('SRT siap diunduh.')
+  }catch(e){report(e.message,true)}
+}
+function session(){
+  let saved
+  try{saved=JSON.parse(localStorage.getItem('clipora.studio.pass1'))}catch{}
+  const {host,token}=saved?.expires*1000>Date.now()&&saved.token?.startsWith('studio1.')?
+    saved:{host:sessionStorage.cp25host,token:sessionStorage.cp25token}
+  if(!host?.startsWith('https://')||new URL(host).origin!==host||!token||token.startsWith('clip1.'))
+    throw Error('Buka Koneksi Studio, hubungkan Railway, lalu kembali ke sini.')
+  return {host,token}
+}
+function updateSession(){
+  try{session();$('session').textContent='Sesi Studio tersedia · Kelola'}
+  catch{$('session').textContent='Hubungkan Studio untuk transkripsi →'}
+}
+updateSession()
+window.addEventListener('pageshow',updateSession)
+window.addEventListener('storage',updateSession)
+function countRequest(){
+  const key='clipora41-usage-'+new Date().toISOString().slice(0,10)
+  const u=JSON.parse(localStorage.getItem(key)||'{"text":0,"image":0,"audio":0}')
+  if(!u||!['text','image','audio'].every(k=>Number.isSafeInteger(u[k])&&u[k]>=0))throw Error('Penghitung lokal bermasalah. Tunggu hingga reset 07.00 WIB.')
+  if(u.text+u.image+u.audio>=(+localStorage.cap41||60))throw Error('Batas lokal tercapai. Sesuaikan di Koneksi Studio atau tunggu reset 07.00 WIB.')
+  u.text++;localStorage.setItem(key,JSON.stringify(u))
+}
+async function pcm16(f){
+  const ac=new OfflineAudioContext(1,1,16000)
+  let decoded
+  try{decoded=await ac.decodeAudioData(await f.arrayBuffer())}
+  catch{throw Error('Audio tidak terbaca. Coba video MP4 dengan suara AAC.')}
+  const samples=Math.min(decoded.length,16000*120)
+  const data=new DataView(new ArrayBuffer(samples*2))
+  const channels=Array.from({length:decoded.numberOfChannels},(_,i)=>decoded.getChannelData(i))
+  let peak=0
+  for(let i=0;i<samples;i++){
+    let s=0
+    for(const ch of channels)s+=ch[i]/channels.length
+    peak=Math.max(peak,Math.abs(s));data.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,s))*32767),true)
+  }
+  if(peak<.0001)throw Error('Audio hening. Tidak ada permintaan yang dikirim.')
+  return data.buffer
+}
+$('transcribe').onclick=async()=>{
+  try{
+    if(!file)throw Error('Pilih klip dari galeri dahulu.')
+    const {host,token}=session()
+    if(!confirm('Kirim audio klip ke Gemini melalui '+host+'? Satu permintaan teks. Kuota atau biaya dapat berlaku.'+(cues.length?' Hasil akan mengganti baris saat ini.':'')))return
+    lock(true);v.pause();report('Menyiapkan audio di perangkat…')
+    const data=await pcm16(file)
+    countRequest();report('Menunggu transkrip Gemini…')
+    const response=await fetch(host+'/api/speech44',{
+      method:'POST',headers:{'Content-Type':'application/octet-stream',Authorization:'Bearer '+token},
+      body:data,cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(150000)
+    })
+    const body=await response.json().catch(()=>({}))
+    if(response.status===401)throw Error('Sesi ditolak. Hubungkan ulang melalui Koneksi Studio.')
+    if(!response.ok)throw Error(response.status===404?'Perbarui server Railway ke V4.4 dahulu.':body.detail||'Server gagal merespons.')
+    if(!body.cues?.length)throw Error('Belum ada ucapan yang dikenali. Coba masukkan subtitle manual.')
+    for(const q of body.cues)if(q.end>duration&&q.end-duration<=250)q.end=duration
+    cues=checked(body.cues);refresh();report('Transkrip tersedia. Putar ulang dan koreksi sebelum ekspor.')
+  }catch(e){report(e.message,true)}
+  finally{lock(false)}
+}
+async function waitForStart(){
+  if(v.currentTime===0&&!v.seeking)return
+  await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(Error('Video gagal dimuat ulang.')),10000)
+    v.addEventListener('seeked',()=>{clearTimeout(timeout);resolve()},{once:true})
+    v.currentTime=0
+  })
+}
+function stopRender(reason){
+  if(recording){
+    recording.reason=reason
+    if(recording.recorder.state!=='inactive')recording.recorder.stop()
+    v.pause()
+  }
+}
+$('cancel').onclick=()=>stopRender('Ekspor dibatalkan.')
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRender('Ekspor terhenti. Biarkan halaman aktif saat ekspor.')})
+v.addEventListener('ended',()=>stopRender(''))
+v.addEventListener('error',()=>stopRender('Video tidak dapat dibaca.'))
+v.addEventListener('pause',()=>{
+  if(recording&&!v.ended&&!recording.reason)stopRender('Pemutaran terhenti. Coba ekspor lagi.')
+})
+$('render').onclick=async()=>{
+  let stream
+  try{
+    if(!file)throw Error('Pilih video dulu.')
+    checked(cues)
+    const mime=window.MediaRecorder&&c.captureStream&&['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/webm;codecs=vp8,opus','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+    if(!mime)throw Error('Peramban ini belum mendukung ekspor video. Unduh SRT atau coba Chrome terbaru.')
+    lock(true);v.pause()
+    if(!audio){
+      audio=new AudioContext();mediaSource=audio.createMediaElementSource(v)
+      mediaSource.connect(audio.destination)
+      streamOut=audio.createMediaStreamDestination();mediaSource.connect(streamOut)
+    }
+    await audio.resume()
+    await waitForStart()
+    draw()
+    const parts=[]
+    stream=c.captureStream(30)
+    stream.addTrack(streamOut.stream.getAudioTracks()[0].clone())
+    const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000})
+    recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+    recorder.onerror=()=>stopRender('Perekaman gagal. Coba peramban lain.')
+    recorder.onstop=()=>{
+      const message=recording?.reason
+      recording=null
+      stream.getTracks().forEach(t=>t.stop())
+      $('cancel').hidden=true;lock(false)
+      if(message||!parts.length)return report(message||'Rekaman kosong.',true)
+      const ext=mime.includes('mp4')?'mp4':'webm'
+      save(new Blob(parts,{type:'video/'+ext}),'Clipora-Subtitle.'+ext)
+      report('Video siap. Periksa kembali sinkronisasi suara dan teks.')
+    }
+    recorder.start(1000)
+    recording={recorder}
+    $('cancel').hidden=false;report('Merekam sesuai durasi video. Biarkan layar aktif.')
+    await v.play()
+  }catch(e){
+    if(recording)return stopRender('Pemutaran gagal. Coba file lain.')
+    stream?.getTracks().forEach(t=>t.stop())
+    lock(false);report(e.message,true)
+  }
+}
+if(/^#clip-[a-f0-9-]{32,36}$/.test(location.hash)&&window.BroadcastChannel){
+  const pipe=new BroadcastChannel('subtitle-'+location.hash.slice(6))
+  report('Menerima video dari Editor…')
+  const timeout=setTimeout(()=>{pipe.close();if(!file)report('Transfer tidak tersedia. Pilih file dari galeri.',true)},40000)
+  pipe.onmessage=e=>{
+    if(!(e.data instanceof File))return
+    clearTimeout(timeout);pipe.postMessage('received');pipe.close()
+    if(!file)openFile(e.data)
+  }
+  pipe.postMessage('ready')
+  history.replaceState(null,'',location.pathname)
+}
+lucide.createIcons()
+</script>
+</html>

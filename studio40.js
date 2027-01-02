@@ -203,13 +203,13 @@ $('voiceid').insertAdjacentHTML('afterbegin',voices.map(v=>'<option>'+v+'</optio
 $('story').querySelector('.hero').remove()
 $('story').querySelector('p').remove()
 $('story').insertAdjacentHTML('afterbegin',`
-<div class="engine"><div class=row><small>✦ &nbsp; V4.3.2 • OBSIDIAN BLACK</small><span id=link41></span></div>
+<div class="engine"><div class=row><small>✦ &nbsp; V4.4 • OBSIDIAN BLACK</small><span id=link41></span></div>
 <h2>Generate All</h2><p>Dari judul ke adegan bersuara.</p>
 <div id=modes><button id=online41>Gemini + FLUX</button><button id=local41>Demo Oyen</button></div>
 <label style="color:#ffe0af;margin:14px 0 4px"><input type=checkbox id=lock42 style="width:auto"> Animasi 2D · Oyen atau tim</label>
-<p>Pilih tim di Character Creator. Tanpa tim, Si Oyen tampil sendiri. Matikan untuk memakai potret, warna bulu atau model lama. Demo selalu memakai Si Oyen.</p>
+<p>Pilih 1–3 tokoh di Character Creator. Matikan untuk memakai gambar adegan atau potret tanpa tim 2D.</p>
 <button id=free42 style="width:100%">Buat cerita lokal · tanpa API</button>
-<p id=hint42>Isi judul atau naskah di bawah. Pola cerita lokal tanpa dubbing. Rekam suara di tab audio.</p></div>`)
+<p id=hint42>Pola cerita lokal. Tambahkan rekaman di Audio.</p></div>`)
 $('story').insertBefore($('gen').parentNode,$('script').parentNode.nextSibling)
 $('title').parentNode.insertAdjacentHTML('afterend',`
 <div class=row id=pick41><label>Jumlah adegan<select id=count41><option value=0>Otomatis</option><option>3</option><option>5</option><option>8</option><option>10</option><option>15</option><option>20</option><option>30</option></select></label><label>Produksi<select id=parts41><option value=all>Gambar + suara</option><option value=visual>Hanya gambar</option><option value=dub>Hanya suara</option><option value=script>Naskah saja</option></select></label></div>
@@ -428,7 +428,7 @@ on('fit42',async()=>{
  c.sec=fit42(buffer.duration);p.duration=total();select(index)
 })
 function background42(c){
- return p.oyen42?'Empty scenic background only, '+p.style+'. No characters, animals, people, lettering, signs or watermark. Clear foreground. Setting inspired by: '+c.prompt:background42(c)
+ return p.oyen42?'Empty scenic background only, '+p.style+'. No characters, animals, people, lettering, signs or watermark. Clear foreground. Setting inspired by: '+c.prompt:brief()+' / '+c.prompt
 }
 on('online41',()=>mode41(false));on('local41',()=>mode41(true))
 async function api41(body,host=credentials().host,key=credentials().token){
@@ -588,6 +588,7 @@ req.addEventListener('success',()=>setTimeout(function open43(){
  if(!p)return setTimeout(open43,100)
  if(location.hash==='#cast')window.studio43('buka karakter')
  if(location.hash==='#edit')tabs(1)
+ if(location.hash==='#audio')tabs(2)
  if(location.hash==='#assistant')document.getElementById('orb43')?.click()
 },100))
 req.onerror=()=>{init();toast('Penyimpanan lokal gagal. Gunakan Backup proyek.')}

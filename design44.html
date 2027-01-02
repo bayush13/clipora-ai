@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0c14"><link rel="icon" href="app192.png">
+<title>Desain AI · CLIPORA</title>
+<link rel="stylesheet" href="design44.css"><script src="icons.js"></script>
+</head>
+<body>
+<header>
+<a href="index.html" aria-label="Dashboard"><i data-lucide="arrow-left"></i><b>CLIPORA <em>AI</em></b></a>
+<span class="divider"></span>
+<input id="name" maxlength="60" aria-label="Nama desain" placeholder="Tanpa judul">
+<button id="library" title="Desain tersimpan" aria-label="Desain tersimpan"><i data-lucide="folder-open"></i></button>
+<button id="save"><i data-lucide="save"></i><span>Simpan</span></button>
+<button id="export" class="cta"><i data-lucide="download"></i>Ekspor</button>
+</header>
+<main>
+<section id="art">
+<div class="toolbar">
+<select id="format" aria-label="Ukuran">
+<option value="1080x1080">Persegi · 1:1</option>
+<option value="1080x1350">Feed · 4:5</option>
+<option value="1080x1920">Story · 9:16</option>
+<option value="1280x720">YouTube · 16:9</option>
+<option value="1200x628">Iklan · 1,91:1</option>
+</select>
+<div class="row">
+<button id="undo" aria-label="Urungkan" title="Urungkan"><i data-lucide="undo-2"></i></button>
+<button id="redo" aria-label="Ulangi" title="Ulangi"><i data-lucide="redo-2"></i></button>
+<button id="compare" aria-label="Foto asli" title="Lihat foto asli" aria-pressed="false"><i data-lucide="scan-eye"></i></button>
+</div>
+</div>
+<div class="stage"><canvas width="1080" height="1080" id="canvas" aria-label="Desain. Seret foto atau teks untuk memindahkan."></canvas></div>
+<div class="caption"><span id="dim"></span><span id="selection">Geser teks atau foto</span></div>
+</section>
+<nav aria-label="Alat desain">
+<button data-tab="templates"><i data-lucide="layout-template"></i>Desain</button>
+<button data-tab="magic"><i data-lucide="sparkles"></i>AI</button>
+<button data-tab="photo"><i data-lucide="sliders-horizontal"></i>Foto</button>
+<button data-tab="type"><i data-lucide="type"></i>Teks</button>
+<button data-tab="layers"><i data-lucide="layers"></i>Lapisan</button>
+<button data-tab="canva"><i data-lucide="external-link"></i>Canva</button>
+</nav>
+<aside>
+<article id="templates">
+<h1>Desain AI <em>4.4</em></h1>
+<div class="row">
+<button id="upload" class="cta fill"><i data-lucide="image-plus"></i>Unggah foto</button>
+<button id="blank" title="Kanvas polos" aria-label="Kanvas polos"><i data-lucide="plus"></i></button></div>
+<p>Masukkan foto sendiri atau mulai dari salah satu templat.</p>
+<div id="presets"></div>
+<h2>Desain instan</h2>
+<input id="brief" maxlength="96" placeholder="Ketik judul promosi…" aria-label="Judul desain instan">
+<button id="instant" class="full accent"><i data-lucide="wand-sparkles"></i>Susun otomatis</button>
+<small>Judul diatur mengikuti foto dan rasio secara lokal.</small>
+</article>
+<article hidden id="magic">
+<h1>Asisten desain</h1>
+<p>Gunakan satu instruksi untuk membuat gambar atau menyesuaikan foto.</p>
+<label>Instruksi<textarea id="prompt" rows="4" maxlength="800" placeholder="Contoh: Poster sepatu lari saat senja. Warna hangat, kontras tinggi. Judul Langkah Baru."></textarea></label>
+<label>Gaya visual<select id="style"><option>Fotografi produk</option><option>Sinematik</option><option>Ilustrasi editorial</option><option>Animasi 3D</option><option>Minimalis</option><option>Retro</option></select></label>
+<button id="auto" class="full cta"><i data-lucide="sparkles"></i>Buat poster otomatis</button>
+<small>1 gambar FLUX dan 1 saran Gemini untuk warna dan judul yang bisa diedit.</small>
+<button id="generate" class="full"><i data-lucide="image"></i>Buat gambar saja</button>
+<button id="editAI" class="full"><i data-lucide="sliders-horizontal"></i>Edit foto dengan Gemini</button>
+<small>Gemini mengatur cahaya, warna dan tata letak judul. Perubahan objek belum didukung. Pemakaian API mengikuti kuota akun.</small>
+<a id="connection" href="studio40.html?v=44#api"></a>
+</article>
+<article hidden id="photo">
+<h1>Atur foto</h1>
+<div class="row"><button id="replace" class="fill"><i data-lucide="image"></i>Ganti foto</button><button id="rot" aria-label="Putar 90 derajat"><i data-lucide="rotate-cw"></i></button><button id="flip" aria-label="Cerminkan"><i data-lucide="flip-horizontal-2"></i></button></div>
+<label>Warna dasar<input id="bg" data-field="bg" type="color"></label>
+<div id="filters"></div><div id="adjust"></div>
+<button class="full" id="reset">Setel ulang foto</button>
+</article>
+<article hidden id="type">
+<h1>Teks desain</h1>
+<button class="full accent" id="newText"><i data-lucide="plus"></i>Tambah teks</button>
+<div id="typeFields">
+<label>Pilih teks<select id="which"></select></label>
+<textarea rows="3" id="words" placeholder="Tulis teks…" aria-label="Isi teks" maxlength="200"></textarea>
+<div class="row">
+<select id="font" aria-label="Font"><option value="Inter">Inter</option><option value="Georgia">Serif</option><option value="monospace">Mono</option></select>
+<input id="color" type="color" aria-label="Warna teks">
+</div>
+<div id="typeTools" class="row">
+<button id="bold" title="Tebal" aria-label="Tebal"><i data-lucide="bold"></i></button>
+<button id="italic" title="Miring" aria-label="Miring"><i data-lucide="italic"></i></button>
+<button id="box" title="Kotak teks" aria-label="Kotak teks"><i data-lucide="square"></i></button>
+<button id="align" title="Perataan" aria-label="Perataan">Rata</button>
+</div>
+<div id="letters"></div>
+</div>
+</article>
+<article hidden id="layers">
+<h1>Lapisan</h1>
+<button id="addLogo" class="full"><i data-lucide="plus"></i>Tambah logo atau foto</button>
+<p>Lapisan teratas tampil di depan. Geser langsung di kanvas atau gunakan pengatur posisi.</p>
+<div id="stack"></div>
+<div class="row" id="layerTools"><button id="up" aria-label="Naikkan"><i data-lucide="arrow-up"></i></button><button id="down" aria-label="Turunkan"><i data-lucide="arrow-down"></i></button><button id="duplicate" aria-label="Duplikat"><i data-lucide="copy"></i></button><button id="remove" aria-label="Hapus lapisan"><i data-lucide="trash-2"></i></button></div>
+<div id="positions"></div>
+</article>
+<article hidden id="canva">
+<h1>Lanjut di Canva</h1>
+<p>Kirim hasil ke akun Canva untuk melanjutkan desain atau menggunakan alat AI di sana.</p>
+<button id="send" class="full cta">Canva Connect <i data-lucide="arrow-up-right"></i></button>
+<small>Perlu izin Canva dan konfigurasi Railway. Secara standar, desain dikirim sebagai satu PNG. Akses AI dan biaya mengikuti paket Canva.</small>
+<h2>Cara manual</h2>
+<p>Unduh PNG, buka Canva, pilih Unggahan, lalu unggah file itu ke desain. Pilih gambar dan buka Edit foto.</p>
+<button id="manual" class="full">Unduh PNG</button><a href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">Buka Canva ↗</a>
+</article>
+<input hidden id="file" type="file" accept="image/jpeg,image/png,image/webp">
+</aside>
+</main>
+<dialog id="downloads"><button class="close" aria-label="Tutup">×</button><h1>Ekspor desain</h1>
+<p id="size"></p><button class="full cta" id="png">PNG · Kualitas penuh</button><button class="full" id="jpeg">JPG · Ukuran ringan</button>
+<button class="full" id="motion"><i data-lucide="film"></i>Poster bergerak · 6 detik</button>
+<small>Video tanpa suara. Sisi terpanjang hingga 1280 px. Biarkan layar aktif.</small>
+<button class="full" id="toCanva">Lanjut di Canva ↗</button></dialog>
+<dialog id="shelf"><button class="close" aria-label="Tutup">×</button><h1>Desain tersimpan</h1><p>Di browser dan perangkat ini</p><div id="saved"></div></dialog>
+<div id="notice" role="status" hidden></div>
+<script src="canva44.js"></script><script src="design44.js"></script>
+</body></html>
