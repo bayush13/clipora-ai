@@ -4,7 +4,7 @@
  document.body.insertAdjacentHTML('beforeend',`
  <button id="orb43" aria-label="CLIPORA Assistant" title="CLIPORA Assistant">✦</button>
  <dialog id="assistant43"><button id="close43" aria-label="Tutup">×</button>
- <small>CLIPORA　/　4.3</small><h2>CLIPORA Assistant</h2>
+ <small>CLIPORA　/　4.5</small><h2>CLIPORA Assistant</h2>
  <p>Perintah teks diproses di perangkat. Ketuk contoh untuk menjalankannya.</p>
  <div id="examples43"></div>
  <form id="ask43"><input id="text43" autocomplete="off" maxlength="100" placeholder="Ketik perintah…" aria-label="Perintah"><button>Kirim</button></form>
@@ -19,13 +19,16 @@
  const pages={'buka radar':2,'buka planner':3,'buka proyek':4,'buka editor':1}
  function send(text){
   const cmd=text.trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ')
+  if(cmd==='auto edit'||cmd==='buka auto edit'){location.href='auto45.html';return}
+  if(cmd==='buka desain'){location.href='design44.html';return}
+  if(cmd==='buka subtitle'){location.href='subtitle44.html';return}
   if(!studio&&Object.hasOwn(map,cmd)){location.href='studio40.html?v=43'+map[cmd];return}
   if(!studio&&Object.hasOwn(pages,cmd)){dialog.close();go(pages[cmd]);return}
   if(!studio){say('Buka Studio untuk perintah animasi dan audio.');return}
   const msg=window.studio43(cmd)
   if(!msg)dialog.close();else say(msg)
  }
- for(const text of studio?['Buka karakter','Tambah Oyen','Tambah manusia','Tambah robot','Pembicara Nara','Gerak melambai','Latar malam','Adegan 2','Subtitle aktif','Musik 20%','Episode baru','Putar']:[...Object.keys(map),...Object.keys(pages)]){
+ for(const text of studio?['Buka karakter','Tambah Oyen','Tambah manusia','Tambah robot','Pembicara Nara','Gerak melambai','Latar malam','Adegan 2','Subtitle aktif','Musik 20%','Episode baru','Putar']:['buka auto edit','buka desain','buka subtitle',...Object.keys(map),...Object.keys(pages)]){
   const b=document.createElement('button');b.textContent=text;b.onclick=()=>send(text);get('examples43').append(b)
  }
  get('orb43').onclick=()=>{say('');dialog.showModal();get('close43').focus()}

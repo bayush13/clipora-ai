@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a11">
+<title>Auto Edit • CLIPORA AI 4.5</title>
+<link rel="icon" href="app192.png">
+<link rel="stylesheet" href="auto45.css">
+<script defer src="icons.js"></script>
+<script defer src="planner45.js"></script>
+<script defer src="face45.js"></script>
+<script defer src="asr45.js"></script>
+<script defer src="auto45.js"></script>
+</head>
+<body>
+<header>
+<a id="home" href="./index.html?v=45" aria-label="Ke dashboard"><i data-lucide="chevron-left"></i><img src="app192.png" alt=""><b>CLIPORA <em>AI</em></b></a>
+<h1>Auto Edit</h1><small class="version">V4.5</small>
+<div class="right"></div>
+<button id="undo" title="Urungkan edit" aria-label="Urungkan" disabled><i data-lucide="undo-2"></i></button>
+<button id="redo" title="Ulangi edit" aria-label="Ulangi" disabled><i data-lucide="redo-2"></i></button>
+<button id="export" class="primary" disabled><i data-lucide="download"></i>Ekspor</button>
+</header>
+<main>
+<section id="stage" class="panel">
+<div class="between"><b><i data-lucide="monitor-play"></i> Pratinjau</b>
+<select id="ratio" aria-label="Rasio video"><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option></select>
+</div>
+<div id="screen">
+<div id="empty">
+<div id="cover" aria-hidden="true"><div></div><div></div><div><span></span></div></div>
+<strong>Satu video, banyak cerita.</strong>
+<button class="primary" id="choose"><i data-lucide="upload"></i>Pilih video</button>
+<small>Maks. 2 menit · 80 MB</small>
+</div>
+<video playsinline preload="auto" id="video" hidden></video>
+<canvas id="output" width="720" height="1280" hidden aria-label="Hasil edit"></canvas>
+</div>
+<input aria-label="Geser video" id="scrub" type="range" min="0" max="1" step=".01" value="0" disabled>
+<div id="transport">
+<button id="back" aria-label="Awal video" disabled><i data-lucide="skip-back"></i></button>
+<button id="play" aria-label="Putar atau jeda" disabled><i data-lucide="play"></i></button>
+<span class="counter"><span id="time">0:00.0</span> / <span id="total">0:00.0</span></span>
+<button id="compare" aria-pressed="false" disabled>Asli</button>
+<button id="full" title="Layar penuh" aria-label="Layar penuh" disabled><i data-lucide="maximize"></i></button>
+</div>
+</section>
+<nav id="mobile" aria-label="Alat">
+<button data-panel="source" class="active"><i data-lucide="wand-sparkles"></i>Edit</button>
+<button data-panel="camera"><i data-lucide="scan-face"></i>Kamera</button>
+<button data-panel="text"><i data-lucide="captions"></i>Teks</button>
+<button data-panel="look"><i data-lucide="sliders-horizontal"></i>Efek</button>
+<button data-panel="timeline"><i data-lucide="film"></i>Klip</button>
+<button data-panel="assistant"><i data-lucide="sparkles"></i>Asisten</button>
+</nav>
+<section id="source" class="panel active">
+<h2><i data-lucide="folder-open"></i> Sumber video</h2>
+<input type="file" id="file" accept="video/*" hidden>
+<button id="pick"><i data-lucide="file-video"></i><span id="filename">Impor dari galeri</span><i data-lucide="plus"></i></button>
+<h3>Gaya edit</h3>
+<div id="styles">
+<button data-style="viral" class="active">Viral</button><button data-style="podcast">Podcast</button>
+<button data-style="gaming">Gaming</button><button data-style="cinema">Sinematik</button>
+<button data-style="story">Cerita</button>
+</div>
+<small id="styleHint"></small>
+<div class="line"></div>
+<div class="between"><label for="target">Target durasi</label><select id="target"><option value="0">Penuh</option><option value="5">5 detik</option><option value="15">15 detik</option><option value="30" selected>30 detik</option><option value="60">60 detik</option></select></div>
+<label class="switch">Pangkas jeda<input id="trim" type="checkbox" checked></label>
+<label class="switch">Ikuti irama<input id="beats" type="checkbox" checked></label>
+<label class="switch">Ikuti wajah<input id="face" type="checkbox" checked></label>
+<label class="switch">Subtitle ucapan<input id="subtitles" type="checkbox" checked></label>
+<select id="engine" aria-label="Mesin subtitle">
+<option value="local">Whisper · di perangkat</option>
+<option value="cloud">Gemini · via Railway</option>
+<option value="manual">SRT / teks sendiri</option></select>
+<select id="asrQuality" aria-label="Model lokal"><option value="tiny">Tiny · ringan, 67 MB</option><option value="base">Base · lebih besar, 121 MB</option></select>
+<select id="lang" aria-label="Bahasa ucapan"><option value="id">Bahasa Indonesia</option><option value="auto">Deteksi bahasa</option><option value="en">Inggris</option><option value="ms">Melayu</option><option value="ja">Jepang</option></select>
+<small id="privacy"></small>
+<div class="glow"><button class="primary" id="auto"><i data-lucide="sparkles"></i>Auto Edit All</button></div>
+</section>
+<aside>
+<section class="panel" id="inspector">
+<div id="tabs"><button data-panel="camera" class="active">Kamera</button><button data-panel="text">Subtitle</button><button data-panel="look">Efek</button></div>
+<div id="camera" class="active">
+<div class="between"><h3>Fokus kamera</h3><button id="center">Atur ulang</button></div>
+<canvas width="480" height="270" id="focus" aria-label="Ketuk gambar untuk memilih fokus manual"></canvas>
+<small id="tracking">Ketuk gambar untuk fokus manual atau jalankan Auto Edit untuk melacak wajah.</small>
+<label>Komposisi<select id="layout"><option value="cover">Penuhi bingkai</option><option value="game">Kamera + game</option><option value="fit">Tampilkan utuh</option></select></label>
+<div id="game" hidden>
+<label class="switch">Klip lama berlatar buram<input type="checkbox" id="legacy"></label>
+<label>Zoom permainan<input type="range" id="gameZoom" min="1" max="2.8" value="1.5" step=".05"></label>
+<small>Untuk klip lama, area game 16:9 diambil dari tengah video vertikal.</small>
+</div>
+<label>Zoom <output id="zoomValue"></output><input id="zoom" type="range" min="1" max="2.5" step=".01" value="1"></label>
+<label class="switch">Zoom dinamis<input id="pulse" type="checkbox" checked></label>
+</div>
+<div id="text">
+<div class="between"><button id="import">Impor SRT</button><input id="srt" type="file" accept=".srt,.vtt" hidden><button id="saveSrt">Unduh SRT</button></div>
+<small>Waktu pada sumber (detik). SRT yang diunduh mengikuti hasil potongan.</small>
+<div class="between"><label for="captionColor">Warna teks</label><input id="captionColor" type="color" value="#ffdf53"></div>
+<label>Posisi vertikal<input id="captionY" type="range" min="15" max="90" value="77"></label>
+<div id="cues"></div>
+<button id="addCue">+ Teks di posisi ini</button>
+</div>
+<div id="look">
+<label>Warna<select id="grade"><option value="clean">Asli</option><option value="pop">Cerah</option><option value="cool">Biru film</option><option value="warm">Hangat</option><option value="mono">Monokrom</option></select></label>
+<label>Volume <output id="volumeValue"></output><input id="volume" type="range" min="0" max="2" step=".01" value="1"></label>
+<label class="switch">Ratakan vokal<input id="voice" type="checkbox"></label>
+<label>Judul pembuka · 3 detik<input id="title" maxlength="60" placeholder="Tulis judul singkat"></label>
+<h3>Gambar sisipan</h3>
+<input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden>
+<div class="between"><button id="insert">+ Foto</button><button id="clearPhoto" disabled>Hapus foto</button></div>
+<div class="pair"><label>Mulai (detik)<input type="number" id="photoAt" min="0" max="120" step=".1" value="0"></label><label>Durasi<input type="number" id="photoLen" min=".5" max="120" step=".1" value="2"></label></div>
+<small>Foto tampil penuh pada waktu hasil edit. Audio tetap berjalan.</small>
+</div>
+</section>
+<section class="panel" id="assistant">
+<h2><i data-lucide="sparkles"></i> CLIPORA Assistant</h2>
+<form id="ask"><input id="request" aria-label="Instruksi edit" placeholder="Mis. podcast 15 detik" maxlength="250" required><button aria-label="Terapkan"><i data-lucide="arrow-up"></i></button></form>
+<small id="reply">Perintah lokal mengubah setelan. Tekan Auto Edit untuk menganalisis ulang.</small>
+</section>
+</aside>
+<section class="panel" id="timeline">
+<div class="between"><h2><i data-lucide="layers"></i> Timeline</h2><div class="actions"><button id="split" disabled><i data-lucide="scissors"></i>Belah</button><button id="remove" disabled><i data-lucide="trash-2"></i>Buang</button><button id="reset" disabled>Utuh</button></div></div>
+<div id="lanes"><div id="names"><span>Video</span><span>Subtitle</span><span>Efek</span><span>Audio</span></div><div id="tracks">
+<div id="film"></div><div id="words"></div><div id="effects"></div><canvas id="wave" width="1200" height="54"></canvas>
+<div id="needle"></div>
+<input aria-label="Posisi hasil" type="range" id="seek" min="0" step=".01" value="0" max="1" disabled>
+</div></div>
+<small id="planNote">Pilih video untuk mulai. Draf berada di tab ini sampai ditutup.</small>
+<div class="pair" id="inout" hidden><label>Awal di sumber (detik)<input type="number" id="in" step=".01" min="0"></label><label>Akhir di sumber (detik)<input type="number" id="out" step=".01" min="0"></label></div>
+</section>
+</main>
+<dialog id="progress"><h2 id="step">Menganalisis</h2><progress id="bar" max="1"></progress><small id="info"></small><button id="cancel">Batalkan</button></dialog>
+<dialog id="options"><div class="between"><h2>Ekspor hasil</h2><button onclick="this.closest('dialog').close()">Tutup</button></div>
+<label>Resolusi<select id="quality"><option value="480">480p · Cepat</option><option value="720" selected>720p · HD</option><option value="1080">1080p · Full HD</option></select></label>
+<label>Metode<select id="renderMode"><option value="precise">Presisi · WebCodecs</option><option value="live">Real-time · MediaRecorder</option></select></label>
+<label id="fpsChoice">Kecepatan bingkai<select id="fps"><option value="24">24 fps</option><option value="30">30 fps</option></select></label>
+<small id="summary"></small><small id="renderNote"></small>
+<small>Jaga layar tetap aktif dan jangan pindah tab.</small>
+<button class="primary" id="record">Mulai ekspor</button><button id="poster">Simpan bingkai PNG</button>
+</dialog>
+<dialog id="result"><h2>Periksa video</h2><video controls playsinline id="review"></video><a download id="download" class="primary">Unduh video</a><button onclick="this.closest('dialog').close()">Kembali mengedit</button></dialog>
+<dialog id="report"><h2 id="reportTitle">Hasil Auto Edit</h2><p id="detail"></p><button id="correct">Periksa subtitle</button><button class="primary" id="accept">Kembali ke editor</button></dialog>
+<div role="status" id="notice" hidden></div>
+</body>
+</html>
