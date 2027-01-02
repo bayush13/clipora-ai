@@ -203,7 +203,7 @@ $('voiceid').insertAdjacentHTML('afterbegin',voices.map(v=>'<option>'+v+'</optio
 $('story').querySelector('.hero').remove()
 $('story').querySelector('p').remove()
 $('story').insertAdjacentHTML('afterbegin',`
-<div class="engine"><div class=row><small>✦ &nbsp; V4.4 • OBSIDIAN BLACK</small><span id=link41></span></div>
+<div class="engine"><div class=row><small>✦ &nbsp; V4.5.2 • CONTENT STUDIO</small><span id=link41></span></div>
 <h2>Generate All</h2><p>Dari judul ke adegan bersuara.</p>
 <div id=modes><button id=online41>Gemini + FLUX</button><button id=local41>Demo Oyen</button></div>
 <label style="color:#ffe0af;margin:14px 0 4px"><input type=checkbox id=lock42 style="width:auto"> Animasi 2D · Oyen atau tim</label>

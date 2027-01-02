@@ -1,4 +1,4 @@
-<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080811"><link rel="manifest" href="clipora.webmanifest"><link rel="icon" href="app192.png"><title>Clipora AI • Creative Studio 4.5</title>
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080811"><script src="theme451.js"></script><link rel="manifest" href="clipora.webmanifest"><link rel="icon" href="app192.png"><title>Clipora AI • Creative Studio 4.5.2</title>
 <script>if(!crypto.randomUUID)crypto.randomUUID=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')</script><script src=icons.js></script><script src=zip.js></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0b12;color:#f6f5ff;font:15px Arial,sans-serif;--l:#b49aff;--b:#292937;color-scheme:dark}aside{position:fixed;width:218px;inset:0 auto 0 0;padding:26px 17px;background:#101018;border-right:1px solid var(--b)}main{margin-left:218px}header,.row,button,a,.brand,.tabs{display:flex;align-items:center;gap:11px}header,.between{justify-content:space-between}header{height:78px;border-bottom:1px solid var(--b);padding:0 4%;font-weight:bold;font-size:18px}section{max-width:1240px;margin:auto;padding:28px 4% 100px;animation:enter .28s ease-out}@keyframes enter{from{opacity:.3;transform:translateY(8px)}}.brand{font-size:22px;letter-spacing:-1px;font-weight:900;margin:0 9px 40px}.logo{background:linear-gradient(140deg,#b781ff,#6333f8);padding:7px;border-radius:11px;display:inline-flex}.logo svg{fill:white}em{font-size:11px;letter-spacing:1px;color:var(--l);font-style:normal}svg{width:19px;height:19px;flex-shrink:0}button,a,input,select{font:600 14px Arial;color:inherit;text-decoration:none;background:#20202e;border:1px solid #343445;border-radius:10px;padding:12px 16px;cursor:pointer;max-width:100%;min-width:0}button:hover,a:hover{filter:brightness(1.28)}aside button{width:100%;background:none;border:0;color:#aaa9be;padding:14px;margin-bottom:5px}aside .on,.on{background:#2d2149;color:#c3a6ff}aside small{display:block;margin:29px 14px 13px;letter-spacing:1.6px;font-size:10px;color:#89869e}.primary{background:linear-gradient(110deg,#8752ff,#6934ef);border:1px solid #a178ff;box-shadow:0 4px 18px #632aca36;color:white}.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#63ebc7;background:#122923;border-radius:30px;padding:7px 11px}.pill:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.avatar,.tile{display:grid;place-items:center;background:#352753;width:36px;height:36px;border-radius:50%;color:#d0baff;font-size:13px;font-weight:bold}.hero{border:1px solid #493375;border-radius:22px;background:linear-gradient(90deg,#201444 5%,#24134bf9 33%,transparent 78%),url(hero.jpg) right center/auto 115% no-repeat,#24134b;padding:35px 4%;position:relative}.eyebrow{color:#c1adff;font-weight:bold;letter-spacing:1.8px;font-size:11px}h1{font-size:clamp(35px,3.6vw,56px);line-height:1.02;letter-spacing:-2px;margin:17px 0}span.accent{color:#bd97ff}p,small{color:#abaac0;line-height:1.55}p{margin:10px 0 19px}.hero p{color:#ddd4f7}.wrap{flex-wrap:wrap}h2{font-size:22px;letter-spacing:-.65px;margin:30px 0 16px}h3{font-size:16px;margin:0 0 10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:18px}.panel,.card{border:1px solid var(--b);background:#15151f;padding:20px;border-radius:16px}.card{text-align:left;gap:14px}.card small,.item small{display:block;font-weight:400;margin-top:4px}.tile{width:46px;height:46px;border-radius:13px;flex-shrink:0}.tile svg{width:23px;height:23px}.card>svg{margin-left:auto;color:#858299}.item{padding:15px 0;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:15px}.item:last-child{border:0}.item b{flex:1}.item button,.mini{font-size:12px;padding:9px 12px}.muted{color:#9693ab}.list{padding:3px 20px}.split{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}video{width:100%;max-height:54vh;border-radius:11px;background:black}label{display:block;color:#c1bfd4;font-size:13px;margin:13px 0}input:not([type=checkbox]),select{width:100%;display:block;margin-top:6px;font-weight:400}input[type=checkbox]{accent-color:#8955ff}progress{width:100%;accent-color:#9762ff}.tabs{overflow:auto;padding-bottom:12px}.tabs button{white-space:nowrap}.mobile,[hidden]{display:none!important}#status{color:#78e4cb}a{font-size:13px}dialog{border:1px solid #44405d;border-radius:20px;background:#161622;max-width:min(480px,94vw)}dialog::backdrop{background:#000a}
@@ -11,35 +11,35 @@
 <main><header><div class="brand mobile"><i class=logo data-icon></i>CLIPORA <em>AI</em></div><div class="row desk"><button class=mini onclick="document.body.classList.toggle('compact')" title="Sidebar"><i data-lucide=panel-left></i></button><div id=title></div></div><div class=row id=bar44>
 <button id=seek44 aria-label="Cari alat"><i data-lucide=search></i><span>Cari alat</span><kbd>Ctrl K</kbd></button>
 <button id=plug44 onclick="hub432.showModal()" aria-label="Koneksi"><i data-lucide=unplug></i><span>Koneksi</span></button>
-<button class=avatar onclick="go(5)" aria-label="Pengaturan Bayu">BS</button></div></header>
+<button id=theme451 aria-label="Tema"></button><button class=avatar onclick="go(5)" aria-label="Pengaturan Bayu">BS</button></div></header>
 <section id=home>
-<div class="intro44 row between"><div><small>RUANG KERJA · V4.5</small><h1>Halo, Bayu<span>!</span></h1></div><button class="primary" id=create44><i data-lucide=plus></i>Proyek baru</button></div>
-<div id=hero44 class=neon43>
-<div class=tag44><i data-lucide=sparkles></i>CONTENT STUDIO</div>
-<h1>Dari ide jadi <span>video.</span></h1>
-<p>Buat cerita, visual, dan suara dari satu judul.</p>
-<button onclick="location.href='studio40.html?v=44'"><i data-lucide=clapperboard></i>Buka Studio <i data-lucide=arrow-up-right></i></button>
+<div class="intro44 row between"><div><small>RUANG KERJA</small><h1>Halo, Bayu<span>!</span></h1></div><button class="primary" id=create44><i data-lucide=plus></i>Proyek baru</button></div>
+<div id="vista451" class="neon43">
+<div class="badge451"><i data-lucide="sparkles"></i>AUTO EDIT <span>V4.5.2</span></div>
+<h1>Satu video.<br>Banyak Shorts.</h1>
+<p>Pilih momen terbaik, ikuti wajah, dan buat subtitle otomatis.</p>
+<div class="actions451"><a id="launch45" href="auto45.html?v=452"><i data-lucide="wand-sparkles"></i>Mulai Auto Edit</a><button onclick="location.href='studio40.html?v=452'"><i data-lucide="clapperboard"></i>Studio cerita</button></div>
+<div class="frame451" aria-hidden="true"><span>9:16</span></div>
 </div>
-<a id="launch45" href="auto45.html"><span class="pic45"></span><span><b>Auto Edit <em>V4.5</em></b><small>Potong otomatis, ikuti wajah &amp; buat subtitle</small></span><i data-lucide="arrow-up-right"></i></a>
 <div class="row between title44"><h2>Alat kreatif</h2><button class=link id=all44>Semua alat <i data-lucide=chevron-right></i></button></div>
 <div id=gallery44>
 <button onclick="open25()"><span><i data-lucide=scissors></i></span><b>AI Clipper</b><small>Video jadi Shorts</small></button>
-<button onclick="location.href='studio40.html?v=44#edit'"><span><i data-lucide=film></i></span><b>Studio Animasi</b><small>Karakter & adegan</small></button>
-<button onclick="location.href='design44.html'"><span><i data-lucide=palette></i></span><b>Desain AI</b><small>Foto, poster & Canva</small></button>
+<button onclick="location.href='studio40.html?v=452#edit'"><span><i data-lucide=film></i></span><b>Studio Animasi</b><small>Karakter & adegan</small></button>
+<button onclick="location.href='design44.html?v=452#ai'"><span><i data-lucide=palette></i></span><b>Desain AI</b><small>Referensi, foto & Canva</small></button>
 <button onclick="location.href='subtitle44.html'"><span><i data-lucide=captions></i></span><b>Subtitle AI</b><small>Ucapan jadi teks</small></button>
 </div>
 <div id=launch432>
 <button onclick="go(2);changeTab(1)"><i data-lucide=youtube></i>YouTube → Shorts</button>
 <button onclick="go(1)"><i data-lucide=panels-top-left></i>Editor video</button>
-<button onclick="location.href='studio40.html?v=44#cast'"><i data-lucide=users></i>Karakter</button>
-<button onclick="location.href='studio40.html?v=44#audio'"><i data-lucide=audio-lines></i>Suara AI</button>
+<button onclick="location.href='studio40.html?v=452#cast'"><i data-lucide=users></i>Karakter</button>
+<button onclick="location.href='studio40.html?v=452#audio'"><i data-lucide=audio-lines></i>Suara AI</button>
 </div>
-<div id=designs44 hidden><div class="row between title44"><h2>Desain terakhir</h2><a href=design44.html#library class=link>Lihat semua →</a></div><div id=drafts44></div></div>
+<div id=designs44 hidden><div class="row between title44"><h2>Desain terakhir</h2><a href=design44.html?v=452#library class=link>Lihat semua →</a></div><div id=drafts44></div></div>
 <div class="row between title44"><h2>Aktivitas klip</h2><button class=link onclick="go(4)">Proyek <i data-lucide=chevron-right></i></button></div><div id=metrics></div><div id=recent class=duo></div>
 <details id=legacy44><summary>Alat tambahan &amp; koleksi game</summary><button id=launch25 class=glow onclick="open25()"><i data-lucide=cloud-lightning></i><span><b>Railway Cloud</b><small>Smart Scan · UHD 4K</small></span><em>V4.4</em><i data-lucide=arrow-up-right></i></button><button id=start24 onclick="openDirect()"><i data-lucide=zap></i><span><b>Direct Studio</b><small>YouTube · Proses di laptop · V2.4</small></span><i data-lucide=arrow-up-right></i></button><button id=launch23 onclick="openCloud23()"><i data-lucide=cloud></i><span><strong>Cloud Studio</strong><small>Link YouTube · Google Colab</small></span><span>Colab ↗</span></button><div class="hero glow" id=banner><div id=art></div><div class=copy><span class=tag3 style="color:white">CLIPORA / 4.4</span><h1>Buat highlight.</h1><div class="row wrap"><button class=primary onclick="new3.showModal()"><i data-lucide=sparkles></i>Create · Buat klip</button></div></div><div id=dots></div></div>
 <div class="row between"><h2>Game pilihan</h2><button class=link onclick="go(2);changeTab(3)">Discover →</button></div><div id=covers></div>
 <div class="row between"><h2>Trending Games</h2><button class=link onclick="go(2);changeTab(1)">YouTube Gaming →</button></div><div id=ranking class=panel></div><div class=grid id=quick></div><div class="panel list" id=featured hidden></div></details></section>
-<section id="videoPage44" hidden><div class="row between wrap"><h2>Editor video</h2><div class=row><button onclick="files.click()">+ Video</button></div></div><div class="videoLinks44"><a id="from45" href="auto45.html"><i data-lucide="wand-sparkles"></i>Auto Edit · Wajah & subtitle ↗</a><button id="gaming44"><i data-lucide="gamepad-2"></i>Kamera + game</button></div><details id="external44"><summary>Opsi laptop dan Colab</summary><button style="margin:12px 0" onclick="openDirect(yt.value)">Direct Studio · Laptop ↗</button><button id=mini23 onclick="openCloud23(yt.value)"><i data-lucide=cloud></i> Proses link di Cloud Studio ↗</button></details><p id=source>Pilih rekaman lokal untuk memulai.</p>
+<section id="videoPage44" hidden><div class="row between wrap"><h2>Editor video</h2><div class=row><button onclick="files.click()">+ Video</button></div></div><div class="videoLinks44"><a id="from45" href="auto45.html?v=452"><i data-lucide="wand-sparkles"></i>Auto Edit · Wajah & subtitle ↗</a><button id="gaming44"><i data-lucide="gamepad-2"></i>Kamera + game</button></div><details id="external44"><summary>Opsi laptop dan Colab</summary><button style="margin:12px 0" onclick="openDirect(yt.value)">Direct Studio · Laptop ↗</button><button id=mini23 onclick="openCloud23(yt.value)"><i data-lucide=cloud></i> Proses link di Cloud Studio ↗</button></details><p id=source>Pilih rekaman lokal untuk memulai.</p>
 <input type=file hidden id=files multiple accept="video/*"><div class=split><div><div class=panel><video id=v controls playsinline preload=auto poster=hero.jpg></video><input id=scrub aria-label="Posisi video" type=range min=0 max=1 step=.01 value=0 oninput="v.currentTime=+this.value"><div id=track></div><div class="row between wrap"><small id=clock>0:00</small><button class=mini onclick="previewCut()">Pratinjau efek</button><button class=mini onclick="saveMedia()">Simpan proyek</button></div><p id=status>Belum ada rekaman</p><progress id=bar value=0 max=1></progress><details style="padding:14px"><summary>Creative Editor · Filter, layout & watermark</summary><label>Filter<select id=filter4><option value="none">Asli</option><option value="contrast(1.16) saturate(1.28)">Vivid</option><option value="grayscale(1)">Monokrom</option><option value="sepia(.45)">Hangat</option></select></label><label>Layout<select id=layout4><option>Standar</option><option>Podcast kiri dan kanan</option><option>Game + facecam kiri atas</option></select></label><input id=mark4 placeholder="Watermark teks"><label><input type=checkbox id=kara4> Sorot kata sesuai durasi subtitle</label></details><a class="speech44" href="subtitle44.html"><i data-lucide=captions></i>Subtitle AI ↗</a><div id=tools3><div id=turbo31>
 <div class="row between"><b>Smart Clips</b><span class=chip31>⚡ V4.4</span></div>
 <div id=modes31><button id=fast31 aria-pressed=true>⚡ Ultra Fast</button><button id=full31 aria-pressed=false>Standar</button></div>
@@ -329,7 +329,7 @@ sample23.ontoggle=()=>{if(sample23.open){movie23.play().catch(()=>{});movie23.sc
 </style>
 <dialog id=hub432><form method=dialog><button>Tutup ×</button></form><h2>Pusat koneksi</h2>
 <p>Gunakan kunci akses Railway pribadi. Izin Studio dan Clipper dipisahkan.</p>
-<button class=primary onclick="location.href='studio40.html?v=44#api'">Studio AI · Gemini & Cloudflare</button>
+<button class=primary onclick="location.href='studio40.html?v=452#api'">Studio AI · Gemini & Cloudflare</button>
 <button onclick="hub432.close();open25('',true)">Clipper · Railway & FFmpeg</button>
 <p>Radar menggunakan YT_KEY dari GitHub Actions. Jangan masukkan kunci itu ke Clipper.</p></dialog>
 <dialog id=cloud25>
@@ -409,7 +409,7 @@ sample23.ontoggle=()=>{if(sample23.open){movie23.play().catch(()=>{});movie23.sc
 <dialog id=new3>
 <div class="top3 pad3"><span class=tag3>CLIPORA  /  CREATE 4.3</span><h2>Dari video<br>jadi cerita.</h2><button onclick="new3.close()" aria-label=Tutup>×</button></div>
 <div class=pad3>
-<button onclick="location.href='studio40.html?v=44'" style="width:100%;background:#5232aa">✦ Content Studio · Buat dari judul ↗</button><label>Jenis konten<select id=genre3><option value=gaming>Gaming · aksi dan suara</option><option value=podcast>Podcast · percakapan</option></select></label>
+<button onclick="location.href='studio40.html?v=452'" style="width:100%;background:#5232aa">✦ Content Studio · Buat dari judul ↗</button><label>Jenis konten<select id=genre3><option value=gaming>Gaming · aksi dan suara</option><option value=podcast>Podcast · percakapan</option></select></label>
 <div class=tag3>01 &nbsp; / &nbsp; IMPOR CLOUD</div>
 <input id=link3 type=url placeholder="YouTube, Google Drive, atau link video" aria-label="Link video" autocomplete=off>
 <button class="primary glow" id=cloud3>Railway Cloud &nbsp; →</button>
@@ -452,7 +452,7 @@ sample23.ontoggle=()=>{if(sample23.open){movie23.play().catch(()=>{});movie23.sc
 #steps31 .past31 i:after{content:"";position:absolute;width:9px;height:5px;transform:translateY(-1px) rotate(-45deg);border:solid #112924;border-width:0 0 2px 2px}#steps31 .past31 i{font-size:0}
 </style>
 <script src="turbo31.js?v=31"></script><script>if(location.hash==="#plan40"&&sessionStorage.plan40){go(3);document.getElementById("idea").value=sessionStorage.plan40;sessionStorage.removeItem("plan40")}</script>
-<link rel="stylesheet" href="obsidian43.css"><script src="assistant43.js?v=45"></script><style>
+<link rel="stylesheet" href="obsidian43.css"><script src="assistant43.js?v=452"></script><style>
 #launch432,.paste432,.filters432{display:flex;gap:10px;margin:15px 0;align-items:center}
 #launch432 button:first-child,.paste432 input,.filters432>*{flex:1;min-width:0}
 #short432,#hub432,#cloud25 #connect25{background:linear-gradient(125deg,#211b39,#10121f);border:1px solid #574a8b;border-radius:18px;padding:18px;color:#fafaff}
@@ -471,5 +471,5 @@ sample23.ontoggle=()=>{if(sample23.open){movie23.play().catch(()=>{});movie23.sc
 <dialog id=search44><div class="row between"><h2>Semua alat</h2><button aria-label=Tutup onclick="search44.close()"><i data-lucide=x></i></button></div>
 <input id=query44 type=search placeholder="Cari video, desain, suara…" aria-label="Cari alat CLIPORA">
 <div id=results44></div></dialog>
-<script src="desk44.js?v=45"></script>
-</body></html>
+<script src="desk44.js?v=452"></script>
+<link rel="stylesheet" href="pearl451.css"><link rel="stylesheet" href="suite451.css"></body></html>

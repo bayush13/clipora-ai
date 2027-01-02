@@ -17,7 +17,7 @@ const history=[],future=[],cache=new Map()
 function note(text,ms=4700){clearTimeout(noticeTimer);$('notice').textContent=text;$('notice').hidden=false;if(ms)noticeTimer=setTimeout(()=>$('notice').hidden=true,ms)}
 function image(src){
  if(!src||src==='gradient'||cache.has(src))return
- if(!['tools44.webp','sprint44.webp'].includes(src)&&!/^data:image\/(png|jpeg|webp);base64,/.test(src))throw Error('Gambar tidak valid.')
+ if(!['tools44.webp','sprint44.webp','aruna452.webp'].includes(src)&&!/^data:image\/(png|jpeg|webp);base64,/.test(src))throw Error('Gambar tidak valid.')
  const im=new Image();im.src=src;cache.set(src,im)
  return im.decode().catch(()=>{cache.delete(src);throw Error('Gambar tidak terbaca. Pilih PNG, JPG atau WebP.')})
 }
@@ -25,7 +25,7 @@ async function prepare(s){
  await Promise.all([s.src,...s.layers.map(l=>l.src)].map(image))
 }
 function cleanCache(){
- const used=new Set(['tools44.webp','sprint44.webp'])
+ const used=new Set(['tools44.webp','sprint44.webp','aruna452.webp'])
  for(const s of [state,...history.map(h=>h.state),...future.map(h=>h.state)]){
   used.add(s.src);for(const l of s.layers)used.add(l.src)
  }
@@ -111,7 +111,7 @@ function render(){
  boxes=original?[]:state.layers.map(l=>paintLayer(g,l,w,h))
  $('compare').setAttribute('aria-pressed',original)
  $('dim').textContent=w+' × '+h+' px'
- $('selection').textContent=original?'Foto asli':sel<0?'Latar dipilih':('Lapisan '+(sel+1)+' · Seret di kanvas')
+ $('selection').textContent=original?'Foto asli':sel<0?(state.src==='aruna452.webp'?'Contoh · Aruna':'Latar dipilih'):('Lapisan '+(sel+1)+' · Seret di kanvas')
  $('undo').disabled=!history.length;$('redo').disabled=!future.length
 }
 function snapshot(){return {state:structuredClone(state),sel,id:draftId}}
@@ -176,7 +176,7 @@ function sync(){
  }
  $('up').disabled=sel<0||sel>=state.layers.length-1;$('down').disabled=sel<1
  $('duplicate').disabled=$('remove').disabled=sel<0
- sliders.forEach(f=>f());cleanCache();render()
+ sliders.forEach(f=>f());cleanCache();render();creative.resetMask()
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>panel(b.dataset.tab))
 on('undo',()=>restore(history,future));on('redo',()=>restore(future,history))
@@ -240,6 +240,7 @@ function mini(s,sz,renderLayers){
  return c
 }
 function fresh(i){
+ creative.clear()
  change(()=>{state=model(i);sel=state.layers.length-1;draftId=null})
 }
 on('blank',()=>{fresh(-1);panel('photo')})
@@ -258,7 +259,7 @@ $('file').onchange=async()=>{
   if(logo)add({kind:'image',src,x:50,y:50,size:30,opacity:100})
   else{
    change(()=>{
-    if(tab==='templates'){state=model(-1);state.name=f.name.replace(/\.[^.]+$/,'').slice(0,60);draftId=null}
+    if(tab==='templates'){creative.clear();state=model(-1);state.name=f.name.replace(/\.[^.]+$/,'').slice(0,60);draftId=null}
     Object.assign(state,base,{src,shade:0});sel=-1
    });panel('photo')
   }
@@ -305,11 +306,11 @@ function quota(k){
  q[k]++;localStorage.setItem(key,JSON.stringify(q))
 }
 async function api(p,path,data){
- quota(path==='studio41'?'image':'text')
+ quota(['studio41','visual452'].includes(path)?'image':'text')
  const r=await fetch(p.host+'/api/'+path,{method:'POST',body:JSON.stringify(data),cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
   signal:AbortSignal.timeout(145000),headers:{Authorization:'Bearer '+p.token,'Content-Type':'application/json'}})
  const o=await r.json().catch(()=>({}))
- if(!r.ok)throw Error(r.status===401?'Sesi ditolak. Hubungkan ulang Studio.':r.status===404?'Unggah backend V4.4 terlebih dahulu.':o.detail||'Permintaan gagal '+r.status)
+ if(!r.ok)throw Error(r.status===401?'Sesi ditolak. Hubungkan ulang Studio.':r.status===404?'Periksa pemasangan backend V4.5.2 di Railway.':o.detail||'Permintaan gagal '+r.status)
  return o
 }
 async function lock(fn){
@@ -318,27 +319,24 @@ async function lock(fn){
  try{await fn()}catch(e){note(e.message||'Proses gagal. Periksa koneksi.')}
  finally{busy=false;document.querySelector('main').inert=false;document.querySelector('header').inert=false}
 }
-for(const key of ['generate','editAI','auto'])on(key,()=>lock(async()=>{
- const p=pass(),prompt=$('prompt').value.trim()
- if(!prompt)return note('Isi instruksi untuk AI.')
- if(!p.token)return note('Hubungkan Studio AI melalui tautan di bawah.')
- const create=key!=='editAI',arrange=key!=='generate'
- const consent=create?(arrange?'Kirim instruksi ke Cloudflare dan pratinjau gambar baru ke Gemini? Teks akan diganti.':'Kirim instruksi ke Cloudflare untuk mengganti foto latar?'):'Kirim instruksi dan pratinjau latar (maks. 600 px) ke Gemini? Cahaya, warna, dan teks akan diatur ulang.'
- if(!confirm(consent+' Melalui '+p.host+'. Kuota atau biaya akun berlaku.'))return
- const brief=prompt+' · '+$('style').value
- if(create){
-  note('FLUX sedang membuat foto…',0)
-  const {result}=await api(p,'studio41',{kind:'picture',prompt:brief})
-  if(!/^data:image\/(png|jpeg);base64,/.test(result))throw Error('Gambar FLUX tidak terbaca.')
-  await image(result)
-  change(()=>{Object.assign(state,base,{src:result,shade:0});state.name=prompt.slice(0,60)
-   if(arrange){state.layers=[];sel=-1}
+const creative=window.Creative452({
+ $,on,pass,api,lock,note,buffer,button,uid,
+ format:()=>state.format,
+ background:(w,h)=>{
+  if(!state.src||state.src==='gradient')throw Error('Pilih latar foto dahulu.')
+  const c=buffer(w,h);photo(c.getContext('2d'),state,w,h,false);return c
+ },
+ preview:()=>mini({...state,brightness:100,contrast:100,saturation:100,shade:0},560,false),
+ apply:async(src,name,keep)=>{
+  await image(src)
+  change(()=>{
+   Object.assign(state,base,{src,shade:0})
+   state.name=name.slice(0,60)
+   if(!keep)state.layers=[]
+   sel=-1
   })
- }
- if(arrange){
-  note('Gemini sedang menata desain…',0)
-  const preview=mini({...state,brightness:100,contrast:100,saturation:100,shade:0},600,false).toDataURL('image/jpeg',.75).split(',')[1]
-  const d=await api(p,'design44',{prompt:brief+(create?' · Sertakan judul singkat.':''),preview})
+ },
+ arrange:d=>{
   if(typeof d.title!=='string'||!['brightness','saturation','contrast','shade','x','y','size'].every(k=>Number.isFinite(d[k]))||!['left','center','right'].includes(d.align)||!/^#[0-9a-f]{6}$/i.test(d.color))throw Error('Saran tata letak tidak lengkap.')
   change(()=>{
    for(const k of ['brightness','saturation','contrast','shade'])state[k]=d[k]
@@ -347,8 +345,7 @@ for(const key of ['generate','editAI','auto'])on(key,()=>lock(async()=>{
    else sel=-1
   })
  }
- note('Hasil sudah diterapkan. Gunakan Urungkan untuk kembali.')
-}))
+})
 function exportBlob(type='png'){
  original=false;render()
  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Ekspor gagal.')),'image/'+type,.93))
@@ -446,13 +443,13 @@ async function write(id,remove=false){
 on('save',()=>lock(async()=>{
  const id=draftId||uid();await write(id)
  dirty=false;draftId=id
- historyReplace('#draft-'+id);note('Desain disimpan di perangkat ini.')
+ historyReplace('#draft-'+id);note('Kanvas tersimpan di HP. Instruksi dan seleksi tidak disimpan. Simpan karakter terpisah.')
 }))
 function historyReplace(hash){if(location.protocol!=='file:')window.history.replaceState(null,'',location.pathname+location.search+hash)}
 async function loadDraft(id){
  if(dirty&&!confirm('Buka desain lain dan tinggalkan perubahan yang belum disimpan?'))return
  const s=await read('designs',id);if(!s)throw Error('Desain tidak ditemukan di perangkat ini.')
- await prepare(s);state=s;draftId=id;dirty=false;history.length=future.length=0;sel=s.layers.length-1;original=false
+ await prepare(s);creative.clear();state=s;draftId=id;dirty=false;history.length=future.length=0;sel=s.layers.length-1;original=false
  historyReplace('#draft-'+id);$('shelf').close();panel('templates')
 }
 async function library(){
@@ -489,7 +486,12 @@ lock(async()=>{
   const b=button('',()=>fresh(i)),n=document.createElement('span')
   n.textContent=name;b.append(mini(model(i),300,true),n);$('presets').append(b)
  })
- status();panel('templates')
+ status()
+ if(location.hash==='#ai'){
+  await image('aruna452.webp')
+  state={...model(-1),name:'Aruna · Contoh',src:'aruna452.webp',shade:0}
+  sel=-1;panel('magic')
+ }else panel('templates')
  if(location.hash==='#library')await library()
  else if(location.hash.startsWith('#draft-'))await loadDraft(location.hash.slice(7))
 })

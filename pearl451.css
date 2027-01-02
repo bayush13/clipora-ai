@@ -1,0 +1,237 @@
+/* CLIPORA • Pearl. The dashboard artwork and Auto Edit have separate styles. */
+html[data-theme="light"] {
+  color-scheme:light;
+  --paper:#fff;
+  --linen:#f6f7fb;
+  --ink:#17192d;
+  --soft-ink:#535b72;
+  --quiet:#626981;
+  --violet:#6246eb;
+  --iris:#5034c7;
+  --lilac:#f0edff;
+  --stroke:#e2e3f0;
+  --control:#cfd2e4;
+  --ok:#076956;
+  --problem:#b32345;
+  --warm:#864706;
+  --shadow:0 1px 3px #22244806,0 8px 24px #33377007;
+  --line:var(--stroke);
+  --purple:var(--iris);
+}
+html[data-theme="light"] body {
+  --b:var(--stroke);
+  --l:var(--iris);
+  color-scheme:light;
+  background:var(--linen);
+  color:var(--ink);
+  accent-color:var(--violet);
+  scrollbar-color:#c2c4d9 transparent;
+}
+html[data-theme="light"] :focus-visible:not(:where(#home *)) {
+  outline:3px solid #795df0;
+  outline-offset:3px;
+}
+html[data-theme="light"] :is(input,textarea,select):not(:where(#home *)) {
+  color:var(--ink)!important;
+  background-color:var(--paper)!important;
+  border-color:var(--control)!important;
+  accent-color:var(--violet)!important;
+}
+html[data-theme="light"] :is(input,textarea):not(:where(#home *))::placeholder {color:var(--quiet);opacity:1}
+html[data-theme="light"] :is(input,textarea,select):focus:not(:where(#home *)) {
+  border-color:var(--violet)!important;
+  outline:0;
+  box-shadow:0 0 0 3px #6246eb21;
+}
+html[data-theme="light"] :is(input[type=range],input[type=checkbox]):not(:where(#home *)) {background:transparent!important}
+html[data-theme="light"] input[type=file]::file-selector-button {
+  border-radius:8px;
+  border:1px solid #d7d0f7;
+  padding:.55em .8em;
+  background:var(--lilac);
+  color:var(--iris);
+  font:inherit;
+  cursor:pointer;
+  margin-right:.75em;
+}
+html[data-theme="light"] :is(label,li):not(:where(#home *)) {color:#3a4059}
+html[data-theme="light"] :is(p,small,.muted,.info22,.counts,.empty22,.rankCaption):not(:where(#home *)) {color:var(--soft-ink)}
+html[data-theme="light"] :is(summary,.eyebrow,.link,em):not(:where(#home *)){color:var(--iris)}
+html[data-theme="light"] :is(details,.item,hr):not(:where(#home *)) {border-color:var(--stroke)}
+html[data-theme="light"] :is(button,a,.btn):not(:where(#home *,#orb43,.shot22 *,#side *,nav *,header *,[class~="primary"],[class~="cta"],.download,.link)) {
+  background:var(--paper);
+  border-color:var(--control);
+  color:#30344c;
+}
+html[data-theme="light"] :is(button,a,.btn):not(:where(#home *,#orb43,.shot22 *,#side *,nav *,header *,.primary,.cta,.download)):is(.on,[aria-pressed=true],.accent),
+html[data-theme="light"] :is(button,a,.btn):not(:where(#home *,#orb43,.shot22 *,#side *,nav *,header *,.primary,.cta,.download)):enabled:hover {
+  background:var(--lilac);
+  color:var(--iris);
+  border-color:#b4a4f5;
+}
+html[data-theme="light"] :is(.primary,.cta,.download,nav.mobile .plus,#cloud23 #copy23,#ask43 button,#settings41 #connect41,#exp,#all41,.engine #free42,#cloud25 #go25,#feed22 button.cut432):not(:where(#home *)) {
+  color:#fff;
+  background:linear-gradient(115deg,#7741dc,#5839dc 58%,#3e54d6);
+  border-color:#7354ed;
+  box-shadow:0 4px 14px #5e44db29;
+}
+html[data-theme="light"] :is(.primary,.cta,.download):not(:where(#home *)):hover {filter:brightness(.93)}
+html[data-theme="light"] :is(.panel,.card,.gamebox,.project,.video22,.article22,#deck3 article,#analytics>div):not(:where(#home *)) {
+  color:var(--ink);
+  background:var(--paper);
+  border-color:var(--stroke);
+  box-shadow:var(--shadow);
+}
+/* Dashboard navigation, plus shared tool-page headers. */
+html[data-theme="light"] :is(aside,header,nav) {
+  background:var(--paper)!important;
+  border-color:var(--stroke);
+  color:var(--ink);
+  box-shadow:none;
+}
+html[data-theme="light"] main>header {border-bottom:1px solid var(--stroke)}
+html[data-theme="light"] :is(.brand em,.brand .logo,header em,header a svg) {color:var(--violet)}
+html[data-theme="light"] :is(header a,header button:not(.cta,#orb43,#theme451),nav button,#side button) {
+  color:var(--soft-ink);background:transparent;border-color:transparent;
+}
+html[data-theme="light"] body header a {color:var(--ink)}
+html[data-theme="light"] #side>small {color:var(--quiet)}
+html[data-theme="light"] :is(#side button,nav button):is(.on,:hover,[aria-pressed=true]) {
+  background:var(--lilac);
+  color:var(--iris);
+  border-color:transparent;
+  font-weight:680;
+}
+html[data-theme="light"] #side button.on svg {color:var(--violet)}
+html[data-theme="light"] #side button.on:before {box-shadow:none}
+html[data-theme="light"] :is(#bar44 button:not(.avatar,#orb43,#theme451),header button:not(.mini,.cta,#orb43,#theme451),#bar44 #seek44) {
+  background:#fafafe;
+  color:#43485e;
+  border-color:var(--stroke);
+}
+html[data-theme="light"] #bar44 button:not(#orb43,#theme451):hover,
+html[data-theme="light"] header button:not(.cta,#orb43,#theme451):hover {background:var(--lilac);color:var(--iris)}
+html[data-theme="light"] #bar44 kbd {background:#edeff7;color:var(--soft-ink)}
+html[data-theme="light"] #bar44 .avatar {background:var(--lilac);color:var(--iris);border-color:#ded5fc}
+html[data-theme="light"] nav.mobile {border-color:var(--stroke);box-shadow:0 7px 30px #39357422}
+html[data-theme="light"] nav.mobile button.on {border-radius:13px}
+html[data-theme="light"] :is(.pill,.up,.rankLine strong,#meter,#score41,#reply43) {color:var(--ok)}
+html[data-theme="light"] .pill {background:#e1f7ee}
+
+/* Local editing, timeline, projects, calendar and Discover. */
+html[data-theme="light"] #videoPage44 :is(.videoLinks44>*,.speech44,#mini23,#trans31),
+html[data-theme="light"] #feed22 .actions22 button,
+html[data-theme="light"] #feed22 .desc22 button[style*="color"] {
+  background:var(--lilac);
+  border-color:#dbd4f9;
+  color:var(--iris)!important;
+}
+html[data-theme="light"] :is(#external44 summary,#hint22,#summary31,#detail31,#time31,#analytics small,#health) {color:var(--soft-ink)}
+html[data-theme="light"] :is(#localHint,#videoPage44 #tools3,#live31,#remote261,#videoPage44 div[style*="linear-gradient"],#cloud25 div[style*="linear-gradient"]) {
+  background:#f6f5ff!important;
+  border-color:#ded8fc!important;
+  color:var(--ink);
+}
+html[data-theme="light"] #videoPage44 :is(span,small)[style*="color"] {color:var(--iris)!important}
+html[data-theme="light"] :is(#status,#nearStatus,#live31 .cap31,#live31 #pct31,#steps31 .now31) {color:var(--ok)!important}
+html[data-theme="light"] :is(#turbo31 .chip31,.score3,#health b,#calendar .on,.film,#state431,#counter,h1 em) {
+  color:var(--iris);
+  background:var(--lilac);
+  border-color:#d8d1f3;
+}
+html[data-theme="light"] :is(.rail31,#modes31,#steps31 i,#track) {background:#e6e9f5;border-color:#dcdff1}
+html[data-theme="light"] :is(#steps31>div,#modes31 button) {color:#4c5069}
+html[data-theme="light"] #steps31 .past31 i {background:var(--ok);color:#fff}
+html[data-theme="light"] #steps31 .now31 i {background:var(--iris);color:#fff}
+html[data-theme="light"] #modes31 button[aria-pressed=true] {color:var(--iris);background:var(--paper);border-color:#b6a6ed}
+html[data-theme="light"] #track button {color:white}
+html[data-theme="light"] #calendar button {background:var(--paper);border-color:var(--stroke);color:var(--ink)}
+html[data-theme="light"] #calendar button.on {background:var(--violet);color:white}
+html[data-theme="light"] #health .ok {color:var(--ok);background:#e3f8ef}
+html[data-theme="light"] #menu22 {border-color:var(--stroke)}
+html[data-theme="light"] #menu22 button {color:var(--soft-ink);background:transparent}
+html[data-theme="light"] #menu22 button.chosen {color:var(--iris);background:var(--lilac);box-shadow:inset 0 -2px var(--violet)}
+html[data-theme="light"] #short432 {color:var(--ink);border-color:#dcd5fa;background:linear-gradient(120deg,#efedff,#f7f6ff 65%,#e9f5fd)}
+html[data-theme="light"] :is(#feed22 .trend432,.info22 summary,.article22 small) {color:var(--iris)}
+html[data-theme="light"] .shot22 {color:#fff}
+html[data-theme="light"] .sample {background:linear-gradient(145deg,#fff,#efecfc)}
+html[data-theme="light"] :is(#meta432,#err432):not(:empty) {color:var(--iris)!important;background:var(--paper)}
+
+/* All overlays. Keep media and the artwork behind headings dark. */
+html[data-theme="light"] dialog,
+html[data-theme="light"] #cloud25 #connect25 {
+  background:var(--paper)!important;
+  border-color:var(--stroke)!important;
+  color:var(--ink)!important;
+  box-shadow:0 25px 100px #24225544!important;
+}
+html[data-theme="light"] dialog::backdrop {background:#18183070!important;backdrop-filter:blur(6px)}
+html[data-theme="light"] dialog :is(p,small,label,li):not(.btn) {color:var(--soft-ink)!important}
+html[data-theme="light"] :is(#results44 button,#new3 .grid3 button,#cloud23 .citem,#cloud25 #list25 .clip3) {
+  background:#fafaff;
+  color:var(--ink);
+  border-color:var(--stroke);
+}
+html[data-theme="light"] :is(#results44 button:hover,#new3 .grid3 button:hover) {background:var(--lilac);border-color:#af9cec}
+html[data-theme="light"] :is(#results44 svg,#new3 .grid3 svg,#cloud23 .badge23,#cloud23 label,#desk24 .cap24,#desk24 summary,#cloud25 .cap25,#assistant43 small) {color:var(--iris)}
+html[data-theme="light"] :is(#desk24 .bar24,#cloud25 .top25) span[style*="color"] {color:var(--iris)!important}
+html[data-theme="light"] #new3 .tag3:not(.top3 *) {color:var(--iris)}
+html[data-theme="light"] #new3 button[style*="background"] {color:white}
+html[data-theme="light"] #new3 .top3 svg {color:var(--iris)}
+html[data-theme="light"] :is(#desk24 .bar24,#cloud25 .top25) {background:var(--paper);border-color:var(--stroke)}
+html[data-theme="light"] :is(#cloud23 .cright,#desk24 .right24,#cloud25 #output25) {background:var(--linen);border-color:var(--stroke)}
+html[data-theme="light"] :is(#cloud25 .in25,#cloud25 fieldset,#cloud23 details) {background:transparent;border-color:var(--stroke)}
+html[data-theme="light"] :is(#desk24 .visual24,#cloud25 #art25,#new3 .top3) {color:#fff}
+html[data-theme="light"] #cloud23 details {color:var(--iris)}
+html[data-theme="light"] :is(#cloud25 .pick25,#desk24 #track24,#cloud25 .track25) {background:#e9eaf5}
+html[data-theme="light"] #cloud25 .pick25 button {color:#494e67;background:transparent}
+html[data-theme="light"] :is(#cloud25 .pick25 button.sel25,#desk24 .picked24,#cloud23 .picker23 .yes23) {
+  background:var(--paper);color:var(--iris);border-color:#b0a0ea;box-shadow:0 2px 6px #34228c0f
+}
+html[data-theme="light"] :is(#cloud25 #status25,#cloud23 #summary23,#desk24 #try24,#cloud25 #demoArea25,#cloud25 #frame44) {
+  color:var(--iris);background:#f1eeff;border-color:#ded9f4
+}
+html[data-theme="light"] :is(#cloud25 #frame44 output,#desk24 #pair24,#cloud23 #feedback23) {color:var(--ok)}
+html[data-theme="light"] :is(#cloud25 #status25.ok25,#cloud25 #list25 a,#desk24 #files24 a,#desk24 .paired24) {
+  background:#e0f8f0;color:var(--ok);border-color:#b1e1d4
+}
+html[data-theme="light"] :is(#cloud25 #warn25,#cloud25 #frame44 #overlap44) {background:#fff4da;color:var(--warm)}
+html[data-theme="light"] :is(#cloud25 #delete25,#cloud25 #err25,#desk24 #bad24,#stop26,#err432:not(:empty)) {color:var(--problem)!important;background:#fff0f4}
+html[data-theme="light"] #cloud25 #notice25 {color:var(--iris);background:#f0ecff}
+
+/* Content Studio. */
+html[data-theme="light"] :is(.engine,#q41,#creator43) {
+  background:linear-gradient(130deg,#f7f5ff,#efecff 55%,#e9f8ff);
+  color:var(--ink);
+  border-color:#e1def5;
+}
+html[data-theme="light"] :is(.engine p,#help41,#sample41,#settings41 p) {color:var(--soft-ink)}
+html[data-theme="light"] :is(.engine small,.preview small,#settings41>summary:before,#gear432) {color:var(--iris)!important}
+html[data-theme="light"] :is(#sample41 h3,#settings41>summary) {color:var(--ink)}
+html[data-theme="light"] :is(#link41,#settings41 #check41) {color:var(--ok)}
+html[data-theme="light"] #modes {background:#e1def4}
+html[data-theme="light"] #modes button {background:transparent;color:#484563}
+html[data-theme="light"] :is(#modes .on,#team43 button,#strip .on) {background:var(--paper);color:var(--iris);border-color:#b8a5fd}
+html[data-theme="light"] #settings41 {background:var(--linen);border-color:var(--stroke)}
+html[data-theme="light"] #left41 label[style*="color"] {color:var(--warm)!important}
+html[data-theme="light"] .screen {color:#fff}
+
+/* Design canvas and Subtitle Studio. */
+html[data-theme="light"] .divider {background:var(--stroke)}
+html[data-theme="light"] #name:not(:focus,:hover) {border-color:transparent!important}
+html[data-theme="light"] #art:has(.stage) {
+  background:radial-gradient(#c4c6dc .8px,transparent 1px) center/16px 16px,linear-gradient(#eeeffa,#f6f8fe);
+}
+html[data-theme="light"] .stage canvas {box-shadow:0 10px 35px #22264d28;outline:1px solid #312c6022}
+html[data-theme="light"] .caption {color:var(--soft-ink)}
+html[data-theme="light"] dialog[aria-labelledby=canva44-title] form button {background:#f2f0fa!important;color:var(--ink)!important}
+html[data-theme="light"] dialog[aria-labelledby=canva44-title] form button[type=submit] {background:var(--violet)!important;color:white!important}
+html[data-theme="light"] .grid :is(article,section):not(:where(#home *)) {background:#fff;border-color:var(--stroke);box-shadow:var(--shadow)}
+html[data-theme="light"] #view {color:#fff}
+html[data-theme="light"] #empty p {color:#d4d3e7}
+html[data-theme="light"] :is(.transcript,#blank) {border-color:var(--control)}
+html[data-theme="light"] .cue {background:var(--linen);border-color:var(--stroke)}
+html[data-theme="light"] .cue.active {background:var(--lilac);border-color:#9d87f1}
+html[data-theme="light"] #session {color:var(--soft-ink)}
+html[data-theme="light"] #feedback {color:var(--ok)}
+html[data-theme="light"] :is(#feedback.err,#status.err) {color:var(--problem)!important}

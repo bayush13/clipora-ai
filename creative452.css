@@ -1,0 +1,65 @@
+/* Desain AI 4.5.2 */
+:root{--card452:#201e30;--tint452:#292343;--soft452:#b7b3d3;--glow452:#c4adff}
+:root[data-theme=light]{--card452:#f6f6fb;--tint452:#efecff;--soft452:#595d78;--glow452:#5534c7}
+@media(min-width:851px){
+ main{grid-template-columns:84px clamp(354px,28vw,422px) minmax(0,1fr)}
+ aside{padding:21px}
+}
+.heading452,#modes452,.ref452,.chips452,#tint452{display:flex;align-items:center;gap:8px}
+.heading452{justify-content:space-between;margin-bottom:15px}
+.heading452 h1{margin:0;white-space:nowrap}
+.heading452 h1 em{font-size:11px;background:var(--tint452);color:var(--glow452)}
+#magic button{font-size:13px}
+#magic #profiles452,.chips452 button{background:none;color:var(--glow452);font-size:12px;min-height:34px;padding:5px 10px}
+#magic #profiles452{gap:6px}
+#modes452{display:grid;grid-template-columns:.75fr 1.15fr 1.12fr;gap:3px;background:var(--card452);border:1px solid var(--line);padding:4px;border-radius:14px}
+#magic #modes452 button{background:none;min-height:38px;font-size:13px;border:1px solid transparent;color:var(--soft452);padding:5px 1px;white-space:nowrap}
+#magic #modes452 button[aria-pressed=true]{background:linear-gradient(128deg,#7c43e1,#5644dd);color:white;border-color:#ffffff42;box-shadow:0 2px 6px #4a31ae22}
+#magic label{font-weight:620;margin:14px 0}
+#magic label :is(textarea,select,input,small){font-weight:430}
+#magic textarea{line-height:1.45}
+#magic small{margin:5px 0 9px;line-height:1.45}
+#magic #counter452{font-size:11px;font-weight:450;margin:0}
+#magic .promptLabel452{margin-bottom:6px}
+.chips452 button{border-radius:25px;padding:4px 12px;min-height:32px}
+#magic .line452{display:flex;gap:10px;padding:12px;background:var(--card452);border:1px solid var(--line);border-radius:14px;cursor:pointer}
+#magic .line452 input{flex:none;accent-color:#985dfa;width:17px;height:17px;margin:1px 0 0}
+#magic .line452 small{margin:3px 0 0}
+#magic details{border:1px solid var(--line);border-radius:12px;margin:11px 0;padding:0 12px}
+#magic details[open]{padding-bottom:6px}
+#magic summary{font-size:13px;font-weight:620;padding:11px 0;cursor:pointer}
+#magic #generate{font-size:15px;min-height:49px;margin:14px 0 8px}
+#magic #auto{margin:0 0 5px}
+#magic .row button{flex:auto;min-height:39px;padding:8px;gap:5px}
+#source452{border-radius:14px;border:1px dashed #8264e3a6;padding:12px;margin-top:12px}
+.ref452 div{min-width:0;flex:1}
+.ref452 b,.ref452 span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ref452 b{font-size:13px}
+.ref452 span{color:var(--soft452);font-size:12px}
+.ref452 img,#items452 img{height:50px;width:50px;border-radius:9px;object-fit:cover}
+#source452 .row{margin-top:9px}
+#magic #help452{margin:10px 0 0}
+#magic #tint452 label{display:flex;align-items:center;gap:7px;flex:1;margin:8px 0}
+#color452{width:47px;padding:3px}
+#tintGo452{max-width:52%;padding:7px}
+#active452,#suggest452,#log452{margin:10px 0;background:var(--tint452);color:var(--glow452);padding:10px 12px;font-size:12px;border-radius:12px;overflow-wrap:anywhere}
+#items452 .row{margin-top:12px}
+#items452 .fill{justify-content:start;text-align:left;overflow-wrap:anywhere}
+#steps452{font-size:12px;color:var(--soft452)}
+#steps452>div:last-child{display:none}
+#consent452 p,#magic p{white-space:pre-wrap;overflow-wrap:anywhere}
+#info452 img{height:118px;display:block;max-width:100%;object-fit:contain;border-radius:10px;margin:auto}
+#notice{overflow-wrap:anywhere}
+@media(max-width:850px){
+ #art{height:clamp(210px,38dvh,410px)}
+ nav{top:clamp(210px,38dvh,410px)}
+ aside{padding:15px 4%}
+ #magic :is(summary,button,input,textarea,select){scroll-margin-top:calc(38dvh + 80px);scroll-margin-bottom:30px}
+ .heading452{margin-bottom:10px}
+ #magic textarea{font-size:16px}
+}
+@media(max-width:355px){#magic .row button,#magic #modes452 button{font-size:12px}#magic #profiles452 svg{display:none}}
+@media(max-height:550px) and (max-width:850px){nav{top:0}#magic :is(summary,button,input,textarea,select){scroll-margin-top:78px}}
+#magic .line452 span{display:block}
+#magic .line452 span small{margin:3px 0 0}
+#magic button,#magic summary{touch-action:manipulation}

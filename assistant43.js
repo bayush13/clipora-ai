@@ -4,7 +4,7 @@
  document.body.insertAdjacentHTML('beforeend',`
  <button id="orb43" aria-label="CLIPORA Assistant" title="CLIPORA Assistant">✦</button>
  <dialog id="assistant43"><button id="close43" aria-label="Tutup">×</button>
- <small>CLIPORA　/　4.5</small><h2>CLIPORA Assistant</h2>
+ <small>CLIPORA　/　4.5.2</small><h2>CLIPORA Assistant</h2>
  <p>Perintah teks diproses di perangkat. Ketuk contoh untuk menjalankannya.</p>
  <div id="examples43"></div>
  <form id="ask43"><input id="text43" autocomplete="off" maxlength="100" placeholder="Ketik perintah…" aria-label="Perintah"><button>Kirim</button></form>
@@ -19,8 +19,8 @@
  const pages={'buka radar':2,'buka planner':3,'buka proyek':4,'buka editor':1}
  function send(text){
   const cmd=text.trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ')
-  if(cmd==='auto edit'||cmd==='buka auto edit'){location.href='auto45.html';return}
-  if(cmd==='buka desain'){location.href='design44.html';return}
+  if(cmd==='auto edit'||cmd==='buka auto edit'){location.href='auto45.html?v=451';return}
+  if(cmd==='buka desain'){location.href='design44.html?v=452#ai';return}
   if(cmd==='buka subtitle'){location.href='subtitle44.html';return}
   if(!studio&&Object.hasOwn(map,cmd)){location.href='studio40.html?v=43'+map[cmd];return}
   if(!studio&&Object.hasOwn(pages,cmd)){dialog.close();go(pages[cmd]);return}

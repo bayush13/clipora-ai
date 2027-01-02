@@ -2,13 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d0c14"><link rel="icon" href="app192.png">
-<title>Desain AI · CLIPORA</title>
+<meta name="theme-color" content="#0d0c14"><script src="theme451.js"></script><link rel="icon" href="app192.png">
+<title>Desain AI · CLIPORA 4.5.2</title>
 <link rel="stylesheet" href="design44.css"><script src="icons.js"></script>
 </head>
 <body>
 <header>
-<a href="index.html" aria-label="Dashboard"><i data-lucide="arrow-left"></i><b>CLIPORA <em>AI</em></b></a>
+<a href="index.html?v=452" aria-label="Dashboard"><i data-lucide="arrow-left"></i><b>CLIPORA <em>AI</em></b></a>
 <span class="divider"></span>
 <input id="name" maxlength="60" aria-label="Nama desain" placeholder="Tanpa judul">
 <button id="library" title="Desain tersimpan" aria-label="Desain tersimpan"><i data-lucide="folder-open"></i></button>
@@ -44,7 +44,7 @@
 </nav>
 <aside>
 <article id="templates">
-<h1>Desain AI <em>4.4</em></h1>
+<h1>Desain AI <em>4.5.2</em></h1>
 <div class="row">
 <button id="upload" class="cta fill"><i data-lucide="image-plus"></i>Unggah foto</button>
 <button id="blank" title="Kanvas polos" aria-label="Kanvas polos"><i data-lucide="plus"></i></button></div>
@@ -56,16 +56,46 @@
 <small>Judul diatur mengikuti foto dan rasio secara lokal.</small>
 </article>
 <article hidden id="magic">
-<h1>Asisten desain</h1>
-<p>Gunakan satu instruksi untuk membuat gambar atau menyesuaikan foto.</p>
-<label>Instruksi<textarea id="prompt" rows="4" maxlength="800" placeholder="Contoh: Poster sepatu lari saat senja. Warna hangat, kontras tinggi. Judul Langkah Baru."></textarea></label>
-<label>Gaya visual<select id="style"><option>Fotografi produk</option><option>Sinematik</option><option>Ilustrasi editorial</option><option>Animasi 3D</option><option>Minimalis</option><option>Retro</option></select></label>
-<button id="auto" class="full cta"><i data-lucide="sparkles"></i>Buat poster otomatis</button>
-<small>1 gambar FLUX dan 1 saran Gemini untuk warna dan judul yang bisa diedit.</small>
-<button id="generate" class="full"><i data-lucide="image"></i>Buat gambar saja</button>
+<div class="heading452"><h1>Desain AI <em>4.5.2</em></h1><button id="profiles452" title="Karakter tersimpan"><i data-lucide="contact"></i>Karakter</button></div>
+<div id="modes452" role="group" aria-label="Cara membuat gambar">
+<button data-mode="text" aria-pressed="true">Teks</button>
+<button data-mode="reference" aria-pressed="false">Referensi</button>
+<button data-mode="inpaint" aria-pressed="false">Ubah area</button>
+</div>
+<div id="source452" hidden>
+<div class="ref452"><img alt="Referensi terpilih" hidden id="thumb452"><div><b id="filename452">Pilih foto referensi</b><span id="refHint452"></span></div>
+<button id="remove452" aria-label="Lepas foto" hidden><i data-lucide="x"></i></button></div>
+<div class="row"><button id="pick452"><i data-lucide="image-plus"></i>Galeri</button><button id="use452"><i data-lucide="scan"></i>Dari kanvas</button></div>
+<input type="file" id="input452" hidden accept="image/png,image/jpeg,image/webp">
+<div class="row" id="localActions452"><button id="apply452">Pakai di kanvas</button><button class="accent" id="brush452">Tandai area</button></div>
+<div hidden id="tint452"><label>Warna lokal<input type="color" id="color452" value="#3268d8"></label><button id="tintGo452">Warnai tanpa API</button></div>
+<small id="help452"></small>
+</div>
+<label class="promptLabel452"><span>Instruksi <small id="counter452">0 / 800</small></span>
+<textarea id="prompt" rows="3" maxlength="800" placeholder="Misalnya, pilot Aruna saat matahari terbenam"></textarea></label>
+<div class="chips452"><button data-sample="pilot">Aruna</button><button data-sample="oyen">Si Oyen</button><button data-sample="product">Produk</button></div>
+<label id="styleRow452">Gaya visual<select id="style"><option>Foto realistis</option><option>Ikuti referensi</option><option>Fotografi produk</option><option>Sinematik</option><option>Ilustrasi editorial</option><option>Animasi 3D</option><option>Minimalis</option><option>Retro</option></select></label>
+<label class="line452"><input type="checkbox" id="smart452" checked><span>Smart Prompt <small>Gemini merinci instruksi sebelum menggambar.</small></span></label>
+<details id="more452"><summary>Karakter &amp; pengaturan</summary>
+<label class="line452" id="reviewRow452"><input type="checkbox" id="review452"><span>Tinjau arahan Gemini<small>Ubah atau batalkan sebelum dikirim ke Cloudflare.</small></span></label>
+<label>Ciri yang dipertahankan<textarea id="identity452" rows="3" maxlength="400" placeholder="Wajah, pakaian, warna dan ciri khas"></textarea></label>
+<div class="row"><button id="saveProfile452"><i data-lucide="bookmark"></i>Simpan karakter</button><button id="unlock452">Lepas</button></div>
+<small>Simpan ciri dan referensi di perangkat ini untuk dipakai kembali. Kemiripan tetap bisa berubah.</small>
+<label>Hindari <small>Ditambahkan sebagai arahan dalam perintah.</small><input id="negative452" maxlength="240" placeholder="Misalnya, helm, pistol, tulisan"></label>
+<label id="strengthRow452" hidden><span>Campuran hasil <output id="pct452">100%</output></span><input id="strength452" type="range" min="10" max="100" step="5" value="100"><small>Turunkan untuk menampilkan lebih banyak foto awal.</small></label>
+<label id="modelRow452">Model gambar<select id="model452"><option value="klein">FLUX.2 Klein 4B</option><option value="schnell">FLUX.1 Schnell · lama</option></select></label>
+<label class="line452"><input id="keep452" type="checkbox"><span>Pertahankan lapisan lama<small>Saat membuat gambar saja. Poster menyusun ulang teks.</small></span></label>
+</details>
+<div id="active452" hidden></div>
+<div id="suggest452" hidden><small id="suggestion452"></small><button id="accept452">Gunakan ciri saran Gemini</button></div>
+<button id="generate" class="full cta"><i data-lucide="sparkles"></i><span id="action452">Buat gambar saja</span></button>
+<button id="auto" class="full"><i data-lucide="layout-template"></i>Buat poster otomatis</button>
+<small id="cost452"></small>
+<details id="preview452"><summary>Lihat arahan lokal</summary><p id="local452"></p><small>Rincian Gemini baru tersedia setelah permintaan berhasil.</small></details>
+<div id="log452" role="status" hidden><b id="notice452"></b><div id="steps452"></div><details id="final452" hidden><summary>Arahan gambar</summary><p id="finalText452"></p></details></div>
 <button id="editAI" class="full"><i data-lucide="sliders-horizontal"></i>Edit foto dengan Gemini</button>
-<small>Gemini mengatur cahaya, warna dan tata letak judul. Perubahan objek belum didukung. Pemakaian API mengikuti kuota akun.</small>
-<a id="connection" href="studio40.html?v=44#api"></a>
+<small>Atur cahaya, warna dan judul pada latar kanvas. Untuk mengganti objek, pilih Ubah area.</small>
+<a id="connection" href="studio40.html?v=452#api"></a>
 </article>
 <article hidden id="photo">
 <h1>Atur foto</h1>
@@ -120,5 +150,14 @@
 <button class="full" id="toCanva">Lanjut di Canva ↗</button></dialog>
 <dialog id="shelf"><button class="close" aria-label="Tutup">×</button><h1>Desain tersimpan</h1><p>Di browser dan perangkat ini</p><div id="saved"></div></dialog>
 <div id="notice" role="status" hidden></div>
-<script src="canva44.js"></script><script src="design44.js"></script>
-</body></html>
+<dialog id="shelf452"><button class="close" aria-label="Tutup">×</button><h1>Karakter saya</h1><p>Tersimpan di browser ini. Pilih karakter untuk memakai kembali ciri dan fotonya.</p><div id="items452"></div></dialog>
+<dialog id="check452"><form method="dialog">
+<h1>Tinjau arahan Gemini</h1><textarea id="rewrite452" maxlength="1800" rows="8" required aria-label="Arahan gambar"></textarea>
+<p>Periksa ciri karakter. Jika dibatalkan, pemakaian Gemini tetap dihitung. Cloudflare belum dipanggil.</p>
+<div class="row"><button value="no" formnovalidate>Batal</button><button class="cta fill" value="ok">Lanjut ke gambar</button></div>
+</form></dialog>
+<dialog id="consent452"><form method="dialog"><h1>Periksa permintaan</h1>
+<div id="info452"></div><p>Gunakan foto yang boleh kamu proses. Kuota penyedia dan biaya akun dapat berlaku.</p>
+<div class="row"><button value="no">Batal</button><button value="ok" class="cta fill">Kirim &amp; proses</button></div></form></dialog>
+<script src="canva44.js"></script><script src="mask452.js"></script><script src="creative452.js"></script><script src="design44.js?v=452"></script>
+<link rel="stylesheet" href="pearl451.css"><link rel="stylesheet" href="creative452.css"></body></html>

@@ -3,22 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090a11">
-<title>Auto Edit • CLIPORA AI 4.5</title>
+<meta name="theme-color" content="#090a11"><script src="theme451.js"></script>
+<title>Auto Edit • CLIPORA AI 4.5.2</title>
 <link rel="icon" href="app192.png">
 <link rel="stylesheet" href="auto45.css">
 <script defer src="icons.js"></script>
 <script defer src="planner45.js"></script>
 <script defer src="face45.js"></script>
 <script defer src="asr45.js"></script>
-<script defer src="auto45.js"></script>
-</head>
+<script defer src="audio451.js"></script>
+<script defer src="scan451.js"></script>
+<script defer src="zip.js"></script>
+<script defer src="auto45.js?v=451"></script>
+<link rel="stylesheet" href="suite451.css"></head>
 <body>
 <header>
-<a id="home" href="./index.html?v=45" aria-label="Ke dashboard"><i data-lucide="chevron-left"></i><img src="app192.png" alt=""><b>CLIPORA <em>AI</em></b></a>
-<h1>Auto Edit</h1><small class="version">V4.5</small>
+<a id="home" href="./index.html?v=451" aria-label="Ke dashboard"><i data-lucide="chevron-left"></i><img src="app192.png" alt=""><b>CLIPORA <em>AI</em></b></a>
+<h1>Auto Edit</h1><small class="version">V4.5.2</small>
 <div class="right"></div>
-<button id="undo" title="Urungkan edit" aria-label="Urungkan" disabled><i data-lucide="undo-2"></i></button>
+<button id="theme451" aria-label="Tema"></button><button id="undo" title="Urungkan edit" aria-label="Urungkan" disabled><i data-lucide="undo-2"></i></button>
 <button id="redo" title="Ulangi edit" aria-label="Ulangi" disabled><i data-lucide="redo-2"></i></button>
 <button id="export" class="primary" disabled><i data-lucide="download"></i>Ekspor</button>
 </header>
@@ -27,12 +30,14 @@
 <div class="between"><b><i data-lucide="monitor-play"></i> Pratinjau</b>
 <select id="ratio" aria-label="Rasio video"><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option></select>
 </div>
+<div id="roll451" hidden><div class="between"><b id="rollTitle"></b><button id="view451">Lihat hasil</button></div>
+<div id="takes451"></div></div>
 <div id="screen">
 <div id="empty">
 <div id="cover" aria-hidden="true"><div></div><div></div><div><span></span></div></div>
-<strong>Satu video, banyak cerita.</strong>
+<strong>Video panjang jadi Shorts.</strong>
 <button class="primary" id="choose"><i data-lucide="upload"></i>Pilih video</button>
-<small>Maks. 2 menit · 80 MB</small>
+<small>Video panjang diproses per bagian</small>
 </div>
 <video playsinline preload="auto" id="video" hidden></video>
 <canvas id="output" width="720" height="1280" hidden aria-label="Hasil edit"></canvas>
@@ -55,9 +60,21 @@
 <button data-panel="assistant"><i data-lucide="sparkles"></i>Asisten</button>
 </nav>
 <section id="source" class="panel active">
+<div id="sourceFields">
 <h2><i data-lucide="folder-open"></i> Sumber video</h2>
 <input type="file" id="file" accept="video/*" hidden>
 <button id="pick"><i data-lucide="file-video"></i><span id="filename">Impor dari galeri</span><i data-lucide="plus"></i></button>
+<div id="batchSettings">
+<div class="pair"><label>Jumlah Shorts<select id="amount"><option value="1">1 klip</option><option value="2">2 klip</option><option value="3" selected>3 klip</option><option value="4">4 klip</option><option value="5">5 klip</option><option value="6">6 klip</option><option value="7">7 klip</option><option value="8">8 klip</option><option value="9">9 klip</option><option value="10">10 klip</option></select></label>
+<label>Durasi per klip<select id="target"><option value="5">5 detik</option><option value="15">15 detik</option><option value="30" selected>30 detik</option><option value="60">60 detik</option><option value="0">Penuh</option></select></label></div>
+<small id="estimate"></small>
+<details id="more451"><summary>Rentang &amp; pemindaian</summary>
+<div class="pair"><label>Mulai (detik)<input type="number" min="0" step="0.1" id="start451" placeholder="0"></label><label>Akhir (detik)<input type="number" min="0" step="0.1" id="end451" placeholder="Akhir"></label></div>
+<label>Analisis<select id="method451"><option value="quick">Cepat · sampel tersebar</option><option value="deep">Detail · lebih banyak sampel</option><option value="sequence">Berurutan dari awal rentang</option></select></label>
+<small>Gunakan angka detik pada video asli. Rentang kosong mencakup seluruh video.</small>
+</details>
+<label class="switch" id="directWrap">Ekspor otomatis<input type="checkbox" id="direct451"></label>
+<small id="directInfo" hidden>Sesudah analisis, semua klip diekspor berurutan di 480p. Periksa teks sebelum dibagikan.</small></div>
 <h3>Gaya edit</h3>
 <div id="styles">
 <button data-style="viral" class="active">Viral</button><button data-style="podcast">Podcast</button>
@@ -66,7 +83,6 @@
 </div>
 <small id="styleHint"></small>
 <div class="line"></div>
-<div class="between"><label for="target">Target durasi</label><select id="target"><option value="0">Penuh</option><option value="5">5 detik</option><option value="15">15 detik</option><option value="30" selected>30 detik</option><option value="60">60 detik</option></select></div>
 <label class="switch">Pangkas jeda<input id="trim" type="checkbox" checked></label>
 <label class="switch">Ikuti irama<input id="beats" type="checkbox" checked></label>
 <label class="switch">Ikuti wajah<input id="face" type="checkbox" checked></label>
@@ -78,6 +94,8 @@
 <select id="asrQuality" aria-label="Model lokal"><option value="tiny">Tiny · ringan, 67 MB</option><option value="base">Base · lebih besar, 121 MB</option></select>
 <select id="lang" aria-label="Bahasa ucapan"><option value="id">Bahasa Indonesia</option><option value="auto">Deteksi bahasa</option><option value="en">Inggris</option><option value="ms">Melayu</option><option value="ja">Jepang</option></select>
 <small id="privacy"></small>
+
+</div>
 <div class="glow"><button class="primary" id="auto"><i data-lucide="sparkles"></i>Auto Edit All</button></div>
 </section>
 <aside>
@@ -135,6 +153,7 @@
 </main>
 <dialog id="progress"><h2 id="step">Menganalisis</h2><progress id="bar" max="1"></progress><small id="info"></small><button id="cancel">Batalkan</button></dialog>
 <dialog id="options"><div class="between"><h2>Ekspor hasil</h2><button onclick="this.closest('dialog').close()">Tutup</button></div>
+<label id="scopeWrap">Pilihan klip<select id="scope451"><option value="all">Semua klip</option><option value="one">Klip aktif</option></select></label>
 <label>Resolusi<select id="quality"><option value="480">480p · Cepat</option><option value="720" selected>720p · HD</option><option value="1080">1080p · Full HD</option></select></label>
 <label>Metode<select id="renderMode"><option value="precise">Presisi · WebCodecs</option><option value="live">Real-time · MediaRecorder</option></select></label>
 <label id="fpsChoice">Kecepatan bingkai<select id="fps"><option value="24">24 fps</option><option value="30">30 fps</option></select></label>
@@ -143,6 +162,10 @@
 <button class="primary" id="record">Mulai ekspor</button><button id="poster">Simpan bingkai PNG</button>
 </dialog>
 <dialog id="result"><h2>Periksa video</h2><video controls playsinline id="review"></video><a download id="download" class="primary">Unduh video</a><button onclick="this.closest('dialog').close()">Kembali mengedit</button></dialog>
+<dialog id="library451"><div class="between"><h2>Hasil Shorts</h2><button id="closeLibrary">Tutup</button></div>
+<small>Ketuk klip untuk mengedit. Unduh sebelum menutup tab. Periksa teks dan suara pada setiap klip.</small>
+<div id="list451"></div><small id="libNote"></small>
+<button class="primary" id="all451">Ekspor semua</button><button id="zip451">Unduh ZIP</button></dialog>
 <dialog id="report"><h2 id="reportTitle">Hasil Auto Edit</h2><p id="detail"></p><button id="correct">Periksa subtitle</button><button class="primary" id="accept">Kembali ke editor</button></dialog>
 <div role="status" id="notice" hidden></div>
 </body>

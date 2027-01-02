@@ -19,7 +19,6 @@
   if(!currentFile||!window.BroadcastChannel)return
   e.preventDefault()
   if(busy)return msg('Tunggu ekspor selesai.')
-  if(currentFile.size>80*1024**2||v.duration>120.05)return msg('Ekspor klip hingga 120 detik dan 80 MB, lalu buka dari galeri di Auto Edit.')
   const file=currentFile instanceof File?currentFile:new File([currentFile],'Klip.mp4',{type:currentFile.type})
   const nonce=crypto.randomUUID(), channel=new BroadcastChannel('auto45-'+nonce)
   const timeout=setTimeout(()=>{channel.close();msg('Transfer kedaluwarsa. Buka video dari galeri di Auto Edit.')},45000)
@@ -27,7 +26,7 @@
    if(e.data==='ready')channel.postMessage(file)
    if(e.data==='received'){clearTimeout(timeout);channel.close()}
   }
-  v.pause();window.open('auto45.html#clip-'+nonce,'_blank','noopener')
+  v.pause();window.open('auto45.html?v=451#clip-'+nonce,'_blank','noopener')
   msg('Video sumber dibuka di Auto Edit. Untuk menyertakan efek lama, ekspor dahulu.')
  }
  $('gaming44').onclick=()=>{
@@ -50,7 +49,7 @@
  const tools=[
  ['scissors','AI Clipper','Highlight, game, podcast, kamera',()=>open25()],
  ['panels-top-left','Editor video','Potong, gabung, musik dan filter',()=>go(1)],
- ['image','Desain AI','Foto, Canva, poster, thumbnail','design44.html'],
+ ['image','Desain AI','Referensi, foto realistis, Canva, poster','design44.html?v=452#ai'],
  ['captions','Subtitle AI','Transkrip audio, SRT, video','subtitle44.html'],
  ['sparkles','Content Studio','Generate All dari judul',studio],
  ['youtube','YouTube → Shorts','Link, channel & tren',()=>{go(2);changeTab(1)}],
@@ -64,8 +63,8 @@
  ['settings','Pengaturan','RGB, bahasa dan ekspor',()=>go(5)],
  ['wand-sparkles','Assistant','Perintah lokal',()=>$('orb43').click()],
  ['video','Klip baru','Pilih video, demo atau tautan',()=>new3.showModal()],
- ['folder','Desain tersimpan','Draf foto dan poster','design44.html#library'],
- ['wand-sparkles','Auto Edit','Ikuti wajah, potong & subtitle lokal','auto45.html']
+ ['folder','Desain tersimpan','Draf foto dan poster','design44.html?v=452#library'],
+ ['wand-sparkles','Auto Edit','Banyak Shorts, wajah & subtitle lokal','auto45.html?v=451']
  ]
  function item(i,desc=false){
   const [symbol,name,hint,act]=tools[i],b=document.createElement('button')
@@ -98,7 +97,7 @@
    for(const d of arr.slice(0,4)){
     if(!d.thumb.startsWith('data:image/jpeg;base64,'))continue
     const a=document.createElement('a'),img=new Image(),span=document.createElement('span')
-    img.src=d.thumb;span.textContent=d.name;a.href='design44.html#draft-'+encodeURIComponent(d.id)
+    img.src=d.thumb;span.textContent=d.name;a.href='design44.html?v=452#draft-'+encodeURIComponent(d.id)
     a.append(img,span);drafts44.append(a);designs44.hidden=false
    }
   }catch{}
